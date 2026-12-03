@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<!--
+  index.html  |  P5 Hub version 1.0  (cloud saving + dashboard + printable worksheets; needs print_data.js next to this file)
+  WHAT THIS FILE IS: the home page for Ammar's 9 P5 English practice apps.
+  - The apps are NOT inside this file. Each is its own file in the "apps" folder, unchanged.
+  - This page: (1) asks Ammar to sign in, (2) loads his saved progress from the cloud onto this device,
+    (3) opens an app inside this page and sends any new progress to the cloud every few seconds,
+    (4) shows a summary of all 9 apps, (5) backs up / restores all progress in one file.
+  - Cloud = a Supabase table called "progress" (see supabase_setup.sql). Only the signed-in user can read or write their own rows.
+  - Only the public Supabase address and PUBLISHABLE key go below. A secret key (sb_secret_... or service_role) must NEVER be put in this file.
+  TO UPDATE AN APP: replace that file in the "apps" folder, raise its "v" number in the APPS list, and rebuild print_data.js.
+  TO ADD AN APP: add one line to the APPS list AND add its key to the allowed list in supabase_setup.sql (a reader is needed too).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="P5 English">
+<meta name="robots" content="noindex,nofollow">
+<title>P5 English Practice Hub</title>
+<style id="p5theme">
+/* P5 shared theme: one look for the hub and all 9 apps. Injected into each app when it opens. */
+html:root{--p5f:"Inter","SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--p5ink:#162038;
+ --bg:#f3f6fd;--card:#fff;--ink:#162038;--mut:#5b6784;--mute:#5b6784;--pri:#4361ee;--pri2:#eef1ff;--ok:#16a34a;--okbg:#e3f6ea;--bad:#dc3545;--badbg:#fdebec;--warn:#b45309;--warnbg:#fff4d9;--line:#e2e7f3;
+ --acc:#3a4fe0;--acc2:#eef1ff;--blue:#4361ee;--blue2:#3a4fe0;--good:#16a34a}
+html[data-p5app=compcloze]:root{--pri2:#3a4fe0}
+html[data-p5app=editing]:root,html[data-p5app=synth]:root{--bad:#c53030}
+html body{font-family:var(--p5f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body:not(.dark){color:var(--p5ink);background:linear-gradient(180deg,#e8edff 0,#f3f6fd 340px) fixed;background-color:#f3f6fd}
+html body button,html body input,html body textarea,html body select{font-family:var(--p5f)}
+html body h1{font-weight:800;letter-spacing:-.015em}html body h2{font-weight:750;letter-spacing:-.01em}html body h3{font-weight:700}
+html body:not(.dark) .card:not(.hero){background:#fff;border:1px solid rgba(22,32,70,.06);border-radius:20px;box-shadow:0 1px 2px rgba(22,32,70,.05),0 12px 30px rgba(22,32,70,.07)}
+html body button{border-radius:12px;transition:transform .08s,background-color .15s,border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+html body button:active:not(:disabled){transform:translateY(1px)}
+html body :focus-visible{outline:3px solid rgba(67,97,238,.35);outline-offset:2px}
+html body .btn{border-radius:14px;font-weight:700}
+html body .opt{border-radius:16px;transition:border-color .15s,background-color .15s,transform .08s}
+html body .tag,html body .chip,html body .chip2,html body .pill,html body .stat{border-radius:14px}
+html body input[type=text],html body input[type=password],html body textarea,html body select{border-radius:12px}
+html body .toast,html body #toast{border-radius:14px}
+html body .modal .box,html body #mbox,html body .modal>.m{border-radius:20px}
+/* apps that used their own colours: bring them to the same indigo look */
+html[data-p5app=vocabcloze] header,html[data-p5app=editing] header,html[data-p5app=compoe] header{background:linear-gradient(135deg,#4f6bff,#3a4fe0)}
+html[data-p5app=vocabcloze] .btn:not(.alt):not(.red):not(:disabled){background:linear-gradient(135deg,#5a76ff,#3a4fe0)}
+html[data-p5app=vocabcloze] .btn.alt:not(:disabled){background:#e9eefc;color:#2a3a7a}
+html[data-p5app=vocabcloze] .card{margin-left:auto;margin-right:auto}
+html[data-p5app=synth] body{background:#f3f6fd}
+html[data-p5app=synth] .card,html[data-p5app=vocabcloze] .card{border-radius:18px}
+</style>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#eef3fb;color:#1c2b45;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:820px;margin:0 auto;padding:14px 14px 60px}
+body.inapp{overflow:hidden}body.inapp #app{max-width:none;padding:0}
+h1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:4px 0 8px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(30,60,120,.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+.stat{text-align:center;background:#f4f7fd;border-radius:12px;padding:10px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#5b6b88}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+a.tile{display:block;text-decoration:none;color:inherit;background:#f4f7fd;border:2px solid #d4ddf0;border-radius:14px;padding:14px;position:relative}
+a.tile:active{background:#e8f0ff}a.tile.due{border-color:#e0a100;background:#fff8e6}a.tile.fresh{border-color:#2f6fed}
+.tile b{font-size:17px;display:block;margin-bottom:2px}.tile .sub{font-size:12px;color:#5b6b88}
+.tile ul{margin:8px 0 0;padding-left:18px;font-size:13px}.tile li{margin:2px 0}
+.badge{position:absolute;top:-8px;right:8px;background:#e8554e;color:#fff;border-radius:9px;font-size:11px;font-weight:700;padding:2px 8px}.badge.ok{background:#1f9d57}
+.meter{height:8px;background:#dfe7f6;border-radius:6px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:#2f6fed}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;background:#2f6fed;color:#fff;cursor:pointer;margin:8px 0}
+.btn.alt{background:#e3ebfb;color:#1f4fb8}.btn.warn{background:#e8554e}.btn:disabled{background:#c9d2e3;color:#7b879c}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;font-size:14px}.msg.y{background:#fff3d6}.msg.g{background:#e0f5e9}.msg.r{background:#fde8e6}.msg.b{background:#e8f0ff}
+ul{margin:6px 0;padding-left:22px}li{margin:4px 0;line-height:1.45}
+small,.mut{color:#5b6b88;font-size:12px}
+input[type=email],input[type=password]{width:100%;font-size:17px;padding:12px;border:2px solid #d4ddf0;border-radius:10px;margin:6px 0}
+.link{background:none;border:0;color:#2f6fed;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px}
+.chip{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;background:#e3ebfb;color:#1f4fb8}
+.chip.ok{background:#e0f5e9;color:#17703f}.chip.bad{background:#fde8e6;color:#a8302a}.chip.wait{background:#fff3d6;color:#8a6200}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1;min-width:90px;border:0;border-radius:12px;padding:11px 8px;font-size:14px;font-weight:700;background:#e3ebfb;color:#1f4fb8;cursor:pointer}.tabs button.on{background:#2f6fed;color:#fff}
+.ok{color:#17703f}.bad{color:#c0392b}.wait{color:#b07800}.meter i.bad{background:#e8554e}.meter i.wait{background:#e0a100}.meter i.ok{background:#1f9d57}
+.sk{margin:10px 0}.skt{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin:8px 0}.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.cb{width:100%;border-radius:4px 4px 0 0;min-height:2px}.col small{font-size:10px}
+.tile2 .rep{display:block;text-align:center;font-size:13px;padding:6px;color:#2f6fed;text-decoration:none;font-weight:700}.tile2 a.tile{display:block}
+.tips{list-style:none;padding-left:0}.tips li{margin:8px 0}.tips a{text-decoration:none;color:inherit}
+.hmg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.hm{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#1c2b45}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-left:6px}
+.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px 4px;border-bottom:1px solid #e3e9f5;text-align:left}
+.stat b small{font-size:12px;color:#5b6b88}
+.hero{border:2px solid #2f6fed}.strip{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.btn.go{display:block;text-align:center;text-decoration:none;font-size:18px;padding:16px}.why{margin:2px 0 6px;font-size:13px;color:#5b6b88}
+.sec{margin:18px 4px 6px}.tabs{position:sticky;top:0;z-index:4;background:#eef3fb;padding:6px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8554e;margin-left:4px}
+.tiles{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)!important}}
+a.tile{padding:12px!important}.tile b{font-size:15px!important}.tile .sub{display:block;min-height:30px}.tile .nm{font-size:13px;margin-top:6px}.tile .nm b{display:inline;font-size:13px!important}.tile .stt{font-size:12px;margin-top:6px;font-weight:700}
+.tile2 .rep{padding:4px!important;font-size:12px!important}
+html body .hero{background:linear-gradient(135deg,#4f6bff 0,#3a4fe0 70%,#2f3fc2 100%);color:#fff;border:0;box-shadow:0 14px 34px rgba(58,79,224,.35)}
+html body .hero .btn.go{background:#fff;color:#2f3fc2;box-shadow:0 6px 16px rgba(10,20,80,.25)}
+html body .hero .why,html body .hero .strip,html body .hero .tips a{color:rgba(255,255,255,.92)}html body .hero .ok{color:#b9f6ca}html body .hero .wait{color:#ffe08a}
+html body .tabs{background:rgba(238,243,251,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body .tabs{flex-wrap:nowrap;gap:5px}html body .tabs button{min-width:0;padding:11px 2px;font-size:13px}
+html body .tabs button{background:#fff;color:#3a4fe0;border:1px solid rgba(22,32,70,.07);box-shadow:0 1px 2px rgba(22,32,70,.05);border-radius:14px}
+html body .tabs button.on{background:linear-gradient(135deg,#5a76ff,#3a4fe0);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(58,79,224,.3)}
+html body a.tile{background:#fff;border:1px solid rgba(22,32,70,.07);border-radius:18px;box-shadow:0 1px 2px rgba(22,32,70,.05),0 10px 24px rgba(22,32,70,.06);transition:transform .1s,box-shadow .15s}
+html body a.tile:active{transform:scale(.985);background:#fff}
+html body a.tile.due{border-color:#f5c26b;background:linear-gradient(180deg,#fffaf0,#fff)}html body a.tile.fresh{border-color:#c9d3ff}
+html body .tile .ic{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:#eef1ff;font-size:18px;margin-bottom:6px}
+html body .stat{background:#f5f7fe;border-radius:14px}html body .stat b{color:#162038}
+html body .meter{height:7px;background:#e6ebf8;border-radius:99px}html body .meter i{background:linear-gradient(90deg,#4f6bff,#7a90ff);border-radius:99px}
+html body .meter i.bad{background:#e5484d}html body .meter i.wait{background:#f59e0b}html body .meter i.ok{background:#16a34a}
+html body #bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(22,32,70,.08);height:52px}
+html body #bar button{background:#eef1ff;color:#3a4fe0;border-radius:99px;padding:8px 16px}html body #fr{top:52px;height:calc(100% - 52px)}
+html body .chip{border-radius:99px}
+html body .msg{border-radius:14px}
+html body .btn.alt{background:#eaeffd;color:#2a3a7a;box-shadow:none}html body .btn.warn{background:#dc3545}
+html body .sec{color:#162038}
+@media print{.tabs,.btn,.link,#bar{display:none!important}body{background:#fff}}
+#bar{position:fixed;top:0;left:0;right:0;height:48px;background:#fff;border-bottom:1px solid #d4ddf0;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
+#bar button{border:0;border-radius:10px;background:#e3ebfb;color:#1f4fb8;font-weight:700;font-size:15px;padding:8px 12px;cursor:pointer}
+#bar b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fr{position:fixed;top:48px;left:0;width:100%;height:calc(100% - 48px);border:0;background:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ====================== SETTINGS YOU MAY EDIT ====================== */
+/* Cloud saving: the two PUBLIC values from the P5 Supabase project. Leave '' to run without cloud saving. */
+const SB_URL='https://tozllwngwcbnxqprudvu.supabase.co';      /* no slash at the end */
+const SB_KEY='sb_publishable_k1GuqMjIqVn9dbHuhOETGA_PmHZpg0l';      /* PUBLISHABLE key only. NEVER a secret key. */
+
+/* file = file in the "apps" folder | key = the app's own save slot | v = raise by 1 after you replace the file */
+const APPS=[
+ {id:'vocabmcq',   name:'Vocabulary MCQ',               what:'Synonyms and phrasal verbs',        file:'P5_English_Vocabulary_MCQ.html',              key:'p5_vocab_mcq_v1',                v:1},
+ {id:'vocabcloze', name:'Vocabulary Cloze',             what:'Fill the blank in a passage',       file:'P5_VOCAB_CLOZE_DAILY.html',                   key:'p5vcloze_v1',                    v:1},
+ {id:'grammcq',    name:'Grammar MCQ',                  what:'Grammar: choose the best answer',   file:'P5_English_Grammar_MCQ.html',                 key:'p5_grammar_mcq_v1',              v:1},
+ {id:'gramcloze',  name:'Grammar Cloze',                what:'Fill the blank with grammar words', file:'P5_English_Grammar_Cloze.html',               key:'p5_grammar_cloze_v1',            v:1},
+ {id:'editing',    name:'Editing (Spelling & Grammar)', what:'Find and fix the mistakes',         file:'P5_English_Editing.html',                     key:'p5_editing_v1',                  v:1},
+ {id:'compcloze',  name:'Comprehension Cloze',          what:'Fill the blanks in a passage',      file:'P5_Comprehension_Cloze.html',                 key:'p5cc_v1',                        v:1},
+ {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'P5_COMPREHENSION_OPEN_ENDED.html',            key:'oe_p5_adam_v1',                  v:1},
+ {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'P5_English_Synthesis_Transformation.html',    key:'p5_synthesis_transformation_v1', v:1},
+ {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'P5_VISUAL_TEXT_DAILY.html',                   key:'vt_p5_visual_v1',                v:1}
+];
+const HUBKEY='p5_hub_v1',SESSKEY='p5_hub_session_v1',METAKEY='p5_hub_sync_v1',STASHPRE='p5_hub_stash_';
+const HUBVER='1.0',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
+/* ==================================================================== */
+
+const CLOUD=SB_URL.indexOf('https://')===0&&SB_KEY.length>20;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>fmt(new Date());
+const DATE=/^\d{4}-\d{2}-\d{2}$/;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+let storageOK=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){storageOK=false}
+const jget=(k,d)=>{try{const o=JSON.parse(lsGet(k));return o&&typeof o==='object'?o:d}catch(e){return d}};
+const hub=()=>jget(HUBKEY,{}),hubSave=o=>lsSet(HUBKEY,JSON.stringify(o));
+const getMeta=()=>{const m=jget(METAKEY,{});m.apps=m.apps||{};return m},setMeta=m=>lsSet(METAKEY,JSON.stringify(m));
+function sig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length}
+
+/* ---------- state ---------- */
+let sess=jget(SESSKEY,null),view='home',openId=null,booted=false,notes=[];
+let st={state:CLOUD?'idle':'off',last:null,err:''};          /* sync status */
+let running=false,again=false,lastPull=0,loginMsg='';
+
+/* ---------- read one app's progress for the dashboard (defensive: every app saves in a different shape) ---------- */
+const MAXEX=50;
+/*MAPS-START (rebuilt together with print_data.js when an app file is replaced)*/
+const GRMAP='SVTNPRCJPNARQTCPCDPHSVTNPVRPGICJAVQTPRMVSVTNCPPNCJPHGIRPPTCDSVTNPRARCJPVQTRSCPMVSVTNPRPNCJGICPARPHRSSVTNPRCJQTPVAVRPPTMVSVTNPRPNCJGIQTCPPVPHSVTNPRARCJRPGICPAVMVSVTNPRPNCJPVQTGIRSPHSVTNPRCPCJPNARGIPTCDSVTNPRCJPNARQTCPPVMVSVTNPRRPGICJAVQTPTCDSVTNPRPNCJARPRCPPHMVSVTNPRCJPVQTRSGIAVCPSVTNPRPNCJARGICPRPMVSVTNPRCJPHPVQTCJGIRSSVTNPRPNCJARCPMVPTCDSVTNPRRPPRCJQTPHPVAVSVTNPRPNCJARCPGIMVRSSVTNPRCJPNGIQTCPPVCDSVTNCJCJPHGIQTRPCPMVSVTNPRPNCJARPVGIAVRSSVTNPRCJPHPRQTCPPVCDSVTNPRPNCJARGIAVMVRSSVTNPRRPCJPVQTCPGIMVSVTNPRPNCJARGIAVPHGISVTNPRPNCJARGICPMVRSSVTNPRCJPNGIQTPVAVCDSVTNPRRPCJARGICPPHMVSVTNPRPNCJPVQTGIAVRSSVTNPRCJPNARGICPPVMVSVTNPRRPCJGIQTCPPHRSSVTNPRPNCJARGICPPVMVSVTNPRCJPNPTQTAVGICDSVTNPRRPCJARGICPMVPHSVTNPRPNCJPVQTCPGICDSVTNPRCJPNARGICJPVRSSVTNPRCJPHPRQTCPMVCDSVTNPRPNCJQTGICPPVRSSVTNPRRPCJPHQTAVGIMVSVTNPRCJPNARPVGICPMVSVTNPRRPCJPHQTAVGIRSSVTNPRPNCJPVGICPPTCDSVTNPRPNCJARGICJMVRSSVTNPRRPCJPVQTCPGIMVSVTNPRPNCJARGIAVPHCDSVTNPRRPCJPVQTCPGIRSSVTNPRPNCJARGICPMVPVSVTNPRCJPHGIQTCJCDRSSVTNPRRPCJPVPRCPMVCD';
+const OEMAP=["ret,phr,exp,ref,feel","ret,voc,exp,tf,feel","ret,voc,exp,ref,feel","ret,phr,exp,tf,inf","ret,phr,exp,ref,inf","ret,phr,exp,tf,feel","ret,voc,exp,ref,inf","ret,phr,exp,tf,feel","ret,voc,exp,ref,inf","ret,phr,exp,tf,inf","ret,phr,exp,ref,inf","ret,voc,exp,tf,inf","ret,phr,exp,tf,ret","ret,voc,exp,ref,feel","ret,phr,exp,ref,inf","ret,voc,exp,tf,feel","ret,phr,exp,tf,ret","ret,voc,exp,ref,inf","ret,phr,exp,ref,inf","ret,voc,exp,tf,inf","ret,phr,exp,ref,feel","ret,voc,exp,tf,feel","ret,phr,exp,tf,feel","ret,voc,exp,ref,inf","ret,phr,exp,ref,feel","ret,voc,inf,tf,inf","ret,phr,exp,tf,ret","ret,voc,exp,ref,inf","inf,phr,exp,ref,feel","ret,voc,exp,tf,inf","ret,phr,exp,ref,inf","ret,voc,exp,tf,feel","ret,phr,exp,tf,inf","ret,voc,exp,ref,ret","inf,phr,exp,ref,feel","ret,voc,exp,tf,ret","ret,phr,exp,tf,feel","inf,voc,exp,ref,inf","ret,phr,exp,ref,inf","ret,voc,exp,tf,feel","ret,phr,exp,ref,inf","ret,voc,exp,tf,inf","ret,phr,exp,tf,inf","ret,voc,exp,ref,ret","ret,phr,exp,ref,inf","ret,voc,exp,tf,inf","ret,phr,exp,tf,feel","ret,voc,exp,ref,inf","inf,phr,exp,ref,feel","ret,voc,exp,tf,inf"];
+const SYNN=["Neither … nor / Either … or","Both … and / Not only … but also","Reported statements","Reported questions & commands","Passive voice","Although / Despite / In spite of","Because of / Due to / As a result of","Too … to / Enough … to","So … that / Such … that","If / Unless (conditionals)","Who / Which / Whose (relative clauses)","Upon / On / After + verb-ing; Having + past participle","As soon as / No sooner … than / Hardly … when","Comparing: as … as / -er than / the more … the more","Instead of / Rather than / Other than / Apart from","Prefer / Would rather / Wish","Preposition + verb-ing","Changing the word type (verb / adjective / noun)","Before / After / While / Until / Since","Whereas / While / Unlike (showing a difference)","Purpose: so that / in order to / so as to","No matter … / However … / Regardless of …","Emphasis: It was … that / What … is","Joining with commas (a noun phrase / verb-ing phrase)","Otherwise / Without / Had … not (what if it had not happened)"];
+/*MAPS-END*/
+const GRTOP={SV:'Subject-verb agreement',TN:'Tenses',PR:'Prepositions',CJ:'Conjunctions & connectors',PN:'Pronouns',AR:'Articles',QT:'Quantifiers',CP:'Comparison',CD:'Conditionals',PH:'Phrasal verbs',PV:'Passive voice',RP:'Relative pronouns',GI:'Gerunds & infinitives',PT:'Participles',RS:'Reported speech',AV:'Adverbs',MV:'Modals'};
+const GCTAG={P:'Preposition',C:'Conjunction',A:'Verb: tense / auxiliary',S:'Subject-verb agreement',R:'Pronoun',D:'Determiner / quantifier',L:'Relative pronoun',M:'Modal verb',X:'Comparison',K:'Linking word'};
+const EDTY={SP:'Spelling',TE:'Verb form / tense',SV:'Subject-verb agreement',PR:'Prepositions',WF:'Word form',AR:'Articles',CW:'Confusing words',PN:'Pronouns',PL:'Plurals'};
+const OESK={ret:'Finding details',inf:'Inference',feel:'Feelings & evidence',exp:'Meaning in context',ref:'Reference words',voc:'Vocabulary',phr:'Exact phrase',tf:'True/False with reason'};
+const VTS={Detail:'True statement',Apply:'Use the information',Purpose:'Purpose of the text',Vocab:'Word in context',Infer:'What the text suggests'};
+const num=x=>{const n=typeof x==='number'?x:parseFloat(x);return Number.isFinite(n)?n:0};
+const obj=(o,k)=>(o&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))?o[k]:{};
+const arr=(o,k)=>Array.isArray(o&&o[k])?o[k].filter(x=>x&&typeof x==='object'):[];
+const lst=(o,k)=>Array.isArray(o&&o[k])?o[k]:[];
+const clamp=p=>Math.max(0,Math.min(100,p));
+const dOf=x=>{if(typeof x==='string'&&DATE.test(x.slice(0,10)))return x.slice(0,10);if(typeof x==='number'&&x>1e11)return fmt(new Date(x));return null};
+const isDue=d=>typeof d==='string'&&DATE.test(d)&&d<=todayStr();
+function mk(){return{state:'new',tried:0,stars:0,due:0,dates:new Set(),perDay:{},ex:{},skills:[],rushed:0,away:0,rushTxt:null,awayTxt:null,noRush:false,noAway:false,sess:[],notes:[],unit:'tries'}}
+function day(r,d,c){if(!d)return;r.dates.add(d);if(c)r.perDay[d]=(r.perDay[d]||0)+c}
+function run(r,last,n){const d=dOf(last);if(!d)return;const x=new Date(d+'T12:00:00');for(let i=0;i<Math.min(num(n),120);i++){day(r,fmt(x),0);x.setDate(x.getDate()-1)}}
+function idx(k,base){const n=parseInt(k,10);return Number.isFinite(n)?n+base:null}
+function putEx(r,n,pct){if(n===null||n<1||n>MAXEX)return;const p=clamp(pct);if(r.ex[n]===undefined||p>r.ex[n])r.ex[n]=p}
+function addSkill(r,name,ok,n){if(n>0)r.skills.push({name,ok:Math.min(ok,n),n})}
+function sessPush(r,d,pct,rushed,away,ts){r.sess.push({d,pct:clamp(pct),ts:num(ts)});if(rushed)r.rushed++;if(away)r.away++}
+function each(o,fn){Object.keys(o).forEach(k=>{if(o[k]&&typeof o[k]==='object')fn(k,o[k])})}
+const AD={
+ vocabmcq(o,r){each(obj(o,'prog'),(k,e)=>{putEx(r,idx(k,0),num(e.best)*10);r.stars+=num(e.stars)});
+  arr(o,'log').forEach(l=>{day(r,dOf(l.d),1);if(/^Exercise/.test(l.t))sessPush(r,dOf(l.d),num(l.s)/(num(l.of)||10)*100,num(l.rushed)>0,num(l.away)>0)});
+  run(r,obj(o,'streak').last,obj(o,'streak').n);r.due=Object.keys(obj(o,'tricky')).length;if(r.due)r.notes.push(r.due+' tricky words waiting in the Tricky Words Booster')},
+ vocabcloze(o,r){each(obj(o,'d'),(k,e)=>putEx(r,idx(k,1),num(e.best)*10));
+  arr(o,'log').forEach(l=>{day(r,dOf(l.d),1);if(/^Exercise/.test(l.t))sessPush(r,dOf(l.d),num(l.s)*10,false,false)});
+  lst(o,'days').forEach(d=>day(r,dOf(d),0));r.noRush=r.noAway=true;r.due=Object.keys(obj(o,'m')).length;if(r.due)r.notes.push(r.due+' blanks waiting in the Mistake drill')},
+ grammcq(o,r){const best=obj(o,'best');Object.keys(best).forEach(k=>putEx(r,idx(k,1),num(best[k])*10));
+  arr(o,'att').forEach(a=>{const n=num(a.n)||10,p=num(a.sc)/n*100,d=dOf(a.d);day(r,d,1);if(a.ex!=='R'){putEx(r,idx(a.ex,1),p);sessPush(r,d,p,num(a.secs)<n*10,num(a.away)>0,a.ts)}});
+  Object.keys(obj(o,'days')).forEach(d=>day(r,dOf(d),0));const T={};
+  each(obj(o,'qs'),(k,q)=>{const i=parseInt(k,10),c=GRMAP.substr(i*2,2);if(num(q.m)>0)r.due++;if(!GRTOP[c])return;T[c]=T[c]||[0,0];T[c][0]+=num(q.r);T[c][1]+=num(q.f)});
+  Object.keys(T).forEach(c=>addSkill(r,GRTOP[c],T[c][0],T[c][1]))},
+ gramcloze(o,r){each(obj(o,'ex'),(k,e)=>{if(e.done)putEx(r,idx(k,1),num(e.best)*10)});
+  run(r,obj(o,'streak').last,obj(o,'streak').n);each(obj(o,'tag'),(k,t)=>addSkill(r,GCTAG[k]||k,num(t.ok),num(t.tot)));
+  r.noRush=r.noAway=true;r.due=arr(o,'mist').length;if(r.due)r.notes.push(r.due+' blanks waiting in Redo mistakes');if(num(o.secs))r.notes.push('Time practised: '+Math.round(num(o.secs)/60)+' minutes')},
+ editing(o,r){each(obj(o,'done'),(k,e)=>putEx(r,idx(k,1),num(e.best)*10));
+  lst(o,'days').forEach(d=>day(r,dOf(d),0));const dl=obj(o,'daily');if(dOf(dl.d))day(r,dOf(dl.d),num(dl.n));
+  each(obj(o,'types'),(k,t)=>addSkill(r,EDTY[k]||k,num(t.ok),num(t.n)));r.due=Object.keys(obj(o,'miss')).length;
+  if(r.dates.size){r.rushTxt=num(o.rushed)+'×';r.awayTxt=num(o.away)+'×'}else r.noRush=r.noAway=true;
+  if(r.due)r.notes.push(r.due+' mistakes waiting to be revisited');if(num(o.rushed)||num(o.away))r.notes.push('Too-fast taps: '+num(o.rushed)+' · left the page: '+num(o.away)+' times')},
+ compcloze(o,r){each(obj(o,'done'),(k,e)=>{putEx(r,idx(k,1),num(e.best)/15*100);day(r,dOf(e.lastDay),0)});
+  arr(o,'log').forEach(l=>{const d=dOf(l.t);day(r,d,1);sessPush(r,d,num(l.sc)/15*100,false,false,l.t)});
+  run(r,o.last,o.streak);r.noRush=r.noAway=true;r.due=arr(o,'missed').length;if(r.due)r.notes.push(r.due+' words waiting in the Revision drill')},
+ compoe(o,r){const T={};each(obj(o,'done'),(k,e)=>{const ex=idx(k,0),adj=obj(e,'adj'),parts=arr(e,'parts');
+   const got=e.adj&&parts.length?parts.reduce((s,p)=>s+num(adj[p.qi]!==undefined?adj[p.qi]:p.got),0):num(e.got);
+   const p=got/(num(e.max)||1)*100,d=dOf(e.date);putEx(r,ex,p);day(r,d,1);sessPush(r,d,p,num(e.early)>0,num(e.flags)>0);
+   const m=(OEMAP[ex-1]||'').split(',');parts.forEach(q=>{const c=m[q.qi];if(!OESK[c])return;T[c]=T[c]||[0,0];T[c][0]+=num(adj[q.qi]!==undefined?adj[q.qi]:q.got);T[c][1]+=num(q.max)})});
+  Object.keys(T).forEach(c=>addSkill(r,OESK[c],T[c][0],T[c][1]));r.unit='marks';
+  run(r,obj(o,'streak').last,obj(o,'streak').n);r.due=arr(o,'queue').filter(q=>isDue(q.due)).length},
+ synth(o,r){each(obj(o,'ex'),(k,e)=>{putEx(r,idx(k,1),num(e.best)*10);day(r,dOf(e.last),0)});
+  arr(o,'hist').forEach(h=>{const d=dOf(h.ts);day(r,d,1);sessPush(r,d,num(h.marks)*10,false,false,h.ts)});
+  each(obj(o,'skills'),(k,s)=>addSkill(r,SYNN[k]||('Topic '+(num(k)+1)),num(s.first),num(s.seen)));
+  run(r,obj(o,'streak').last,obj(o,'streak').count);r.noRush=r.noAway=true;r.due=lst(o,'bank').length;if(r.due)r.notes.push(r.due+' questions waiting in Fix my mistakes')},
+ visual(o,r){const best=obj(o,'best');Object.keys(best).forEach(k=>putEx(r,idx(k,0),num(best[k])/5*100));const m={};
+  arr(o,'hist').forEach(h=>{const d=dOf(h.d);day(r,d,1);sessPush(r,d,num(h.score)/(num(h.n)||5)*100,num(h.fast)>0,false,h.t);
+   arr(h,'qs').forEach(q=>{if(!q.s)return;m[q.s]=m[q.s]||[0,0];m[q.s][1]++;if(q.ok)m[q.s][0]++})});
+  Object.keys(m).forEach(k=>addSkill(r,VTS[k]||k,m[k][0],m[k][1]));r.noAway=true;
+  each(obj(o,'mb'),(k,x)=>{if(isDue(x.due))r.due++})}
+};
+function readSave(id,raw){
+ const r=mk();if(!raw)return r;let o;try{o=JSON.parse(raw)}catch(e){r.state='bad';return r}
+ if(!o||typeof o!=='object'||Array.isArray(o)){r.state='bad';return r}
+ try{AD[id](o,r)}catch(e){r.state='used';r.notes.push('Some details could not be read')}
+ return r}
+function summarise(app){
+ const r=readSave(app.id,lsGet(app.key));if(r.state==='bad')return r;
+ const ks=Object.keys(r.ex);r.tried=ks.length;
+ r.avg=ks.length?Math.round(ks.reduce((a,k)=>a+r.ex[k],0)/ks.length):null;
+ r.state=(r.tried||r.dates.size)?'used':'new';
+ r.last=[...r.dates].sort().pop()||null;
+ r.sess.sort((a,b)=>String(a.d).localeCompare(String(b.d))||a.ts-b.ts);r.nSess=r.sess.length;
+ const s=r.sess;if(s.length>=6){const L=s.slice(-5),P=s.slice(-10,-5),m=a=>a.reduce((x,y)=>x+y.pct,0)/a.length;const df=m(L)-(P.length?m(P):m(s.slice(0,-5)));r.trend=df>=5?'up':(df<=-5?'down':'flat')}
+ r.skills=r.skills.map(x=>({name:x.name,ok:x.ok,n:x.n,unit:r.unit,pct:Math.round(100*x.ok/x.n)}));
+ return r}
+function hubStreak(all){const set=new Set();all.forEach(s=>s.dates.forEach(d=>set.add(d)));
+ let d=new Date(),n=0;if(!set.has(fmt(d)))d.setDate(d.getDate()-1);while(set.has(fmt(d))){n++;d.setDate(d.getDate()-1)}return n}
+/* "how much progress is in this save" - used only to pick the safer copy if two devices disagree */
+function score(raw,id){const r=readSave(id,raw);if(r.state==='bad')return -1;const ks=Object.keys(r.ex);
+ return ks.length*1000+ks.reduce((a,k)=>a+r.ex[k],0)+r.sess.length*20+r.dates.size*10+r.skills.reduce((a,s)=>a+s.n,0)+raw.length/500}
+
+/* ====================== CLOUD: sign-in ====================== */
+function setSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email};lsSet(SESSKEY,JSON.stringify(sess))}
+function clearSess(){sess=null;lsDel(SESSKEY)}
+async function login(email,pw){
+ let r;try{r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})})}
+ catch(e){throw new Error('No internet connection. Connect and try again.')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(r.status===400||r.status===401?'Wrong email or password.':(j.error_description||j.msg||'Sign-in failed ('+r.status+').'));
+ setSess(j)}
+async function ensureToken(){
+ if(!sess)throw new Error('Not signed in');
+ if(sess.exp-Date.now()>60000)return;
+ let r;try{r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sess.rt})})}
+ catch(e){throw new Error('offline')}
+ const j=await r.json().catch(()=>({}));
+ if(r.ok&&j.access_token){setSess(j);return}
+ if(r.status===400||r.status===401){clearSess();throw new Error('signed-out')}
+ throw new Error('Could not refresh sign-in ('+r.status+')')}
+async function sb(path,o){o=o||{};await ensureToken();
+ const h=Object.assign({apikey:SB_KEY,Authorization:'Bearer '+sess.at,'Content-Type':'application/json'},o.headers||{});
+ let r;try{r=await fetch(SB_URL+path,{method:o.method||'GET',headers:h,body:o.body})}catch(e){throw new Error('offline')}
+ return r}
+
+/* ====================== CLOUD: sync ====================== */
+function stash(key,raw){lsSet(STASHPRE+key,JSON.stringify({t:new Date().toISOString(),raw}))}
+const appOf=k=>APPS.find(a=>a.key===k);
+const isOpen=a=>view==='app'&&openId===a.id;
+/* decide what to do for one app. Never touches an app that is open right now. */
+function mergeOne(a,row,meta){
+ const L=lsGet(a.key),m=meta.apps[a.key]||{},open=isOpen(a);
+ if(!row)return L!==null?'push':'none';
+ if(L===null){if(open)return 'none';lsSet(a.key,row.data);meta.apps[a.key]={sig:sig(row.data),rev:row.rev};return 'pulled'}
+ if(L===row.data){meta.apps[a.key]={sig:sig(L),rev:row.rev};return 'same'}
+ if(m.force)return 'push';                                                                                                           /* a parent just restored a backup: it wins */
+ if(m.sig===sig(L)){if(open)return 'none';lsSet(a.key,row.data);meta.apps[a.key]={sig:sig(row.data),rev:row.rev};return 'pulled'}   /* this device did not change it: take the cloud copy */
+ if(m.rev===row.rev)return 'push';                                                                                                    /* cloud did not change: send this device's copy */
+ /* both changed: keep the one with more progress, keep the other as a safety copy */
+ if(open)return 'none';
+ if(score(row.data,a.id)>score(L,a.id)){stash(a.key,L);lsSet(a.key,row.data);meta.apps[a.key]={sig:sig(row.data),rev:row.rev};notes.push(a.name+': two devices had different progress. The bigger copy (from the cloud) was kept. The other was saved aside on this device.');return 'pulled'}
+ stash(a.key,row.data);meta.apps[a.key]={sig:m.sig,rev:row.rev};notes.push(a.name+': two devices had different progress. This device\'s copy was kept. The cloud copy was saved aside on this device.');return 'push'}
+async function pullAll(){
+ const r=await sb('/rest/v1/progress?select=app_key,data,rev');
+ if(!r.ok)throw new Error('Cloud read failed ('+r.status+')');
+ const rows=await r.json(),by={};rows.forEach(x=>by[x.app_key]=x);
+ const meta=getMeta(),need=[];
+ APPS.forEach(a=>{if(mergeOne(a,by[a.key],meta)==='push')need.push(a)});
+ setMeta(meta);lastPull=Date.now();return need}
+async function pushOne(a){
+ const raw=lsGet(a.key);if(raw===null)return 'none';
+ const meta=getMeta(),m=meta.apps[a.key]||{};let r;
+ if(m.rev!=null&&m.rev!==undefined)r=await sb('/rest/v1/progress?user_id=eq.'+sess.uid+'&app_key=eq.'+encodeURIComponent(a.key)+'&rev=eq.'+m.rev,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data:raw})});
+ else r=await sb('/rest/v1/progress',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({app_key:a.key,data:raw})});
+ if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length){meta.apps[a.key]={sig:sig(raw),rev:j[0].rev};setMeta(meta);return 'ok'}}
+ else if(r.status!==409)throw new Error('Cloud save failed ('+r.status+')');
+ /* the cloud copy changed since we last looked (another device saved). Same rule: keep the copy with more progress. */
+ const g=await sb('/rest/v1/progress?select=app_key,data,rev&app_key=eq.'+encodeURIComponent(a.key));
+ if(!g.ok)throw new Error('Cloud read failed ('+g.status+')');
+ const rows=await g.json(),old=meta.apps[a.key]||{};
+ if(!rows.length){meta.apps[a.key]={sig:old.sig,force:old.force};setMeta(meta);return 'retry'}
+ const row=rows[0];
+ if(row.data===raw){meta.apps[a.key]={sig:sig(raw),rev:row.rev};setMeta(meta);return 'ok'}
+ if(!old.force&&score(row.data,a.id)>score(raw,a.id)){
+  if(isOpen(a)||lsGet(a.key)!==raw)return 'wait';      /* never replace the save of an app that is open: decide after it is closed */
+  stash(a.key,raw);lsSet(a.key,row.data);meta.apps[a.key]={sig:sig(row.data),rev:row.rev};setMeta(meta);
+  notes.push(a.name+': another device had more progress. That copy was kept. This device\'s copy was saved aside.');return 'ok'}
+ stash(a.key,row.data);notes.push(a.name+': two devices had different progress. This device\'s copy was kept. The other was saved aside on this device.');
+ meta.apps[a.key]={sig:old.sig,rev:row.rev,force:old.force};setMeta(meta);return 'retry'}
+function pending(){const meta=getMeta();return APPS.filter(a=>{const L=lsGet(a.key);return L!==null&&(meta.apps[a.key]||{}).sig!==sig(L)})}
+/* one sync pass: optionally pull first, then push anything changed */
+async function syncNow(doPull){
+ if(!CLOUD||!sess)return;
+ if(running){again=true;return}
+ running=true;if(view==='home')setChip();
+ try{
+  let extra=[];
+  if(doPull&&view!=='app')extra=await pullAll();
+  const list=pending();
+  let held=false;for(const a of list){let n=0,res;do{res=await pushOne(a);n++}while(res==='retry'&&n<3);if(res==='wait'||res==='retry')held=true}
+  st=held?{state:'held',last:st.last,err:''}:{state:'ok',last:new Date(),err:''}
+ }catch(e){
+  if(e.message==='signed-out'){st={state:'out',last:st.last,err:''};if(view!=='app')render()}
+  else if(e.message==='offline'||/Failed to fetch|NetworkError/i.test(e.message))st={state:'offline',last:st.last,err:''};
+  else st={state:'err',last:st.last,err:e.message}
+ }
+ running=false;setChip();
+ if(again){again=false;syncNow(false)}}
+
+/* ====================== backup and restore (all apps in ONE file) ====================== */
+function exportAll(){
+ const data={};let count=0;
+ APPS.forEach(a=>{const r=lsGet(a.key);if(r!==null){data[a.key]=r;count++}});
+ if(!count){alert('There is no progress to back up yet.');return}
+ const pkg={p5HubBackup:1,hubVersion:HUBVER,created:new Date().toISOString(),data};
+ const b=new Blob([JSON.stringify(pkg)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='P5_English_ALL_progress_backup_'+todayStr()+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ const h=hub();h.lastBackup=todayStr();hubSave(h);render()}
+function importAll(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{
+   const p=JSON.parse(r.result);if(!p||p.p5HubBackup!==1||!p.data||typeof p.data!=='object')throw 0;
+   const known=new Set(APPS.map(a=>a.key)),keys=[],skipped=[];
+   Object.keys(p.data).filter(k=>known.has(k)).forEach(k=>{let ok=false;try{ok=typeof p.data[k]==='string'&&p.data[k].trim().startsWith('{')&&score(p.data[k],appOf(k).id)>=0}catch(e){}(ok?keys:skipped).push(k)});
+   if(!keys.length)throw 0;
+   const nm=k=>appOf(k).name;
+   const ans=prompt('This will REPLACE progress on this device'+(CLOUD&&sess?' AND in the cloud':'')+' for:\n'+keys.map(nm).join(', ')+(skipped.length?'\n\nSKIPPED (damaged in the backup): '+skipped.map(nm).join(', '):'')+'\n\nBackup date: '+(p.created||'unknown').slice(0,10)+'\n\nType RESTORE to continue.');
+   if(ans!=='RESTORE'){alert('Cancelled. Nothing was changed.');inp.value='';return}
+   const mm=getMeta();let full=false;keys.forEach(k=>{if(lsSet(k,p.data[k]))mm.apps[k]=Object.assign({},mm.apps[k],{sig:null,force:true});else full=true});setMeta(mm);
+   if(full)alert('The browser storage is full. Some apps could not be restored.');
+   alert('Restored '+keys.length+' app(s).'+(skipped.length?' Skipped (damaged): '+skipped.map(nm).join(', ')+'.':''));render();syncNow(false)
+  }catch(e){alert('That file is not a valid backup from this P5 hub. Nothing was changed.')}
+  inp.value=''};
+ r.readAsText(f)}
+
+/* ====================== screens ====================== */
+function daysSince(s){if(!s)return null;return Math.round((new Date(todayStr()+'T00:00:00')-new Date(s+'T00:00:00'))/864e5)}
+function chipHtml(){
+ if(!CLOUD)return '<span class="chip wait" id="chip">This device only</span>';
+ if(!sess)return '<span class="chip bad" id="chip">Not signed in</span>';
+ const t=st.last?st.last.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+ if(running)return '<span class="chip wait" id="chip">☁ Saving…</span>';
+ if(st.state==='ok')return '<span class="chip ok" id="chip">☁ Saved '+t+'</span>';
+ if(st.state==='held')return '<span class="chip wait" id="chip">☁ Go Home to finish saving</span>';
+ if(st.state==='offline')return '<span class="chip wait" id="chip">☁ Offline: saved on this device, will upload later</span>';
+ if(st.state==='err')return '<span class="chip bad" id="chip">☁ Problem: '+esc(st.err)+'</span>';
+ return '<span class="chip wait" id="chip">☁ Connecting…</span>'}
+function setChip(){const c=$('#chip');if(c)c.outerHTML=chipHtml()}
+
+function loginView(){
+ let o='<div class="card"><h1>📚 P5 English Practice</h1><h2>Sign in</h2><ul><li>Use the email and password a parent set up</li><li>You only need to do this once on each device</li><li>Signing in loads your saved progress onto this device</li></ul>';
+ if(loginMsg)o+='<div class="msg r">'+esc(loginMsg)+'</div>';
+ o+='<form onsubmit="doLogin(event)"><input id="em" type="email" autocomplete="username" placeholder="Email" required><input id="pw" type="password" autocomplete="current-password" placeholder="Password" required><button class="btn" id="lb" type="submit">Sign in</button></form>'+
+  '<p class="mut">Forgot the password? A parent resets it in Supabase (Authentication, Users).</p>'+
+  '<button class="link" onclick="offlineMode()">No internet? Continue on this device only</button></div>'+
+  '<p class="mut" style="text-align:center">Hub version '+HUBVER+'</p>';
+ $('#app').innerHTML=o}
+async function doLogin(e){e.preventDefault();const b=$('#lb');b.disabled=true;b.textContent='Signing in…';loginMsg='';
+ try{await login($('#em').value.trim(),$('#pw').value);checkAccount();await startSession()}
+ catch(x){loginMsg=x.message;loginView()}}
+let offlineOnly=false;
+function offlineMode(){offlineOnly=true;booted=true;render()}
+/* if a different account signs in on a device that holds someone else's progress, set that progress aside */
+function checkAccount(){const m=getMeta();
+ if(m.uid&&m.uid!==sess.uid){APPS.forEach(a=>{const r=lsGet(a.key);if(r!==null){stash(a.key,r);lsDel(a.key)}});
+  setMeta({uid:sess.uid,apps:{}});notes.push('A different account signed in on this device. The old progress here was set aside (not deleted).')}
+ else if(!m.uid){m.uid=sess.uid;setMeta(m)}}
+async function startSession(){
+ $('#app').innerHTML='<div class="card"><h2>Loading your progress…</h2><ul><li>Please wait a moment</li></ul></div>';
+ await syncNow(true);booted=true;route()}
+function signOut(){if(!confirm('Sign out on this device? Progress already saved in the cloud stays safe.'))return;clearSess();offlineOnly=false;booted=false;st={state:'idle',last:null,err:''};render()}
+
+/* ====================== DASHBOARD ====================== */
+let tab='over',repId=null;
+const heat=p=>p===undefined?'#e6ebf5':(p<50?'#f08a84':(p<70?'#f4bf5a':(p<85?'#a9dc8e':'#4fbf7a')));
+const tone=p=>p<50?'bad':(p<70?'wait':'ok');
+function bar(p,cls){return '<div class="meter"><i class="'+(cls||'')+'" style="width:'+clamp(p)+'%"></i></div>'}
+function skillRows(list,max){return list.slice(0,max||99).map(s=>'<div class="sk"><div class="skt"><span>'+esc(s.app?s.app+': ':'')+esc(s.name)+'</span><b class="'+tone(s.pct)+'">'+s.pct+'%</b></div>'+bar(s.pct,tone(s.pct))+'<small>'+(s.unit==='marks'?s.ok+' marks out of '+s.n:s.ok+' right out of '+s.n+' tries')+'</small></div>').join('')}
+function allSkills(sums){const L=[];sums.forEach((s,i)=>s.skills.forEach(k=>{if(k.n>=5)L.push({app:APPS[i].name,id:APPS[i].id,name:k.name,pct:k.pct,ok:k.ok,n:k.n,unit:k.unit})}));return L}
+function tips(sums){const t=todayStr(),R=[],L=allSkills(sums).sort((a,b)=>a.pct-b.pct);
+ const done=sums.some(s=>s.dates.has(t));
+ if(!done)R.push({i:'🎯',t:'Do at least one exercise today to keep the streak going.'});
+ sums.map((s,i)=>({s,i})).filter(x=>x.s.due).sort((a,b)=>(a.s.dates.has(t)-b.s.dates.has(t))||b.s.due-a.s.due).forEach(x=>R.push({i:'🔁',t:x.s.due+' item'+(x.s.due>1?'s':'')+' to revise in '+APPS[x.i].name+'. Revising old mistakes locks it in.',id:APPS[x.i].id,today:x.s.dates.has(t)}));
+ if(L[0]&&L[0].pct<75)R.push({i:'🧩',t:'Weakest skill: '+L[0].name+' in '+L[0].app+' ('+L[0].pct+'% right). Do an exercise there and slow down on these questions.',id:L[0].id});
+ sums.forEach((s,i)=>{if(s.nSess>=3&&s.rushed/s.nSess>=0.3)R.push({i:'🐢',t:'Rushing in '+APPS[i].name+' ('+s.rushed+' of '+s.nSess+' sessions too fast). Read each question twice.',id:APPS[i].id})});
+ const idle=sums.map((s,i)=>({s,i,d:daysSince(s.last)})).filter(x=>x.s.state==='new'||x.d>=7);
+ idle.slice(0,2).forEach(x=>R.push({i:'🆕',t:x.s.state==='new'?APPS[x.i].name+' has not been started yet.':APPS[x.i].name+' was last done '+x.d+' days ago.',id:APPS[x.i].id}));
+ return R.slice(0,6)}
+function last14(sums){const out=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const ds=fmt(d);let c=0;sums.forEach(s=>{if(s.perDay[ds])c+=s.perDay[ds];else if(s.dates.has(ds))c+=1});out.push({d:ds,c,w:d.getDay()})}return out}
+function backupDue(){const h=hub(),d=daysSince(h.lastBackup);return APPS.some(a=>lsGet(a.key))&&(d===null||d>=BACKUP_DAYS)}
+function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par','👪 Parent'+(backupDue()?' <i class="dot"></i>':'')],['print','🖨 Print']];
+ return '<div class="tabs">'+T.map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
+function setTab(t){if(t==='print'){location.hash='#/print';return}tab=t;render();window.scrollTo(0,0)}
+function trendHtml(s){return s.trend==='up'?'<span class="ok">▲ improving</span>':(s.trend==='down'?'<span class="bad">▼ dipping</span>':(s.trend==='flat'?'<span class="mut">► steady</span>':''))}
+const APPIC={vocabmcq:'📘',vocabcloze:'📝',grammcq:'✏️',gramcloze:'🧩',editing:'🔍',compcloze:'📖',compoe:'💬',synth:'🔄',visual:'🖼️'};
+function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
+ let st,nm='';
+ if(s.state==='bad')st='<span class="bad">⚠️ Needs restore</span>';
+ else if(s.state==='new')st='<span class="mut">Not started</span>';
+ else{const wk=s.skills.filter(k=>k.n>=5).sort((x,y)=>x.pct-y.pct)[0];
+  st=s.due?'<span class="wait">🔁 '+s.due+' to revise</span>':(s.dates.has(t)?'<span class="ok">✔ Done today</span>':(wk&&wk.pct<75?'<span class="mut">Focus: '+esc(wk.name)+'</span>':'<span class="mut">On track</span>'));
+  nm=s.tried+'/'+MAXEX+(s.avg!==null?' · <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+(s.trend==='up'?'▲':(s.trend==='down'?'▼':'')):'')}
+ return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><span class="ic">'+(APPIC[a.id]||'📚')+'</span><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/MAXEX*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
+function nextStep(sums){const R=tips(sums).filter(r=>r.id);
+ const pick=R.find(r=>r.i==='🔁'&&!r.today)||R.find(r=>r.i==='🧩');
+ if(pick){const a=APPS.find(x=>x.id===pick.id);return {a,why:pick.t}}
+ let bi=0;sums.forEach((x,i)=>{if(x.tried<sums[bi].tried)bi=i});return {a:APPS[bi],why:'This is the app with the fewest exercises done so far.'}}
+function overView(sums){
+ const t=todayStr(),used=sums.filter(s=>s.state==='used'),tried=sums.reduce((a,s)=>a+s.tried,0),due=sums.reduce((a,s)=>a+s.due,0);
+ const avs=used.filter(s=>s.avg!==null),avg=avs.length?Math.round(avs.reduce((a,s)=>a+s.avg,0)/avs.length):null;
+ const doneToday=sums.some(s=>s.dates.has(t)),N=nextStep(sums),R=tips(sums).filter(r=>r.id&&r.t!==N.why).slice(0,2);
+ let o='<div class="card hero"><div class="strip"><span>🔥 <b>'+hubStreak(sums)+'</b> day streak</span><span>'+(doneToday?'<b class="ok">✔ Done today</b>':'<b class="wait">Not done today</b>')+'</span></div>'+
+  '<a class="btn go" href="#/app/'+N.a.id+'">▶ Start: '+esc(N.a.name)+'</a><p class="why">'+esc(N.why)+'</p>'+
+  (R.length?'<ul class="tips">'+R.map(r=>'<li><a href="#/app/'+r.id+'">'+r.i+' '+esc(r.t)+'</a></li>').join('')+'</ul>':'')+'</div>';
+ o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div><a class="btn alt" style="text-align:center;text-decoration:none;margin-top:12px" href="#/print">🖨 Print worksheets for paper practice</a>';
+ const A=last14(sums),mx=Math.max(1,...A.map(x=>x.c)),wk=A.slice(7).reduce((a,x)=>a+x.c,0),dd=A.slice(7).filter(x=>x.c>0).length;
+ o+='<div class="card"><h2>Your progress</h2><div class="row"><div class="stat"><b>'+tried+'<small>/'+(MAXEX*APPS.length)+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>to revise</span></div></div>'+bar(tried/(MAXEX*APPS.length)*100)+
+  '<div class="chart">'+A.map(x=>'<div class="col" title="'+x.d+': '+x.c+'"><div class="cb" style="height:'+Math.round(x.c/mx*100)+'%;background:'+(x.d===t?'#2f6fed':'#7fa6f5')+'"></div><small>'+['S','M','T','W','T','F','S'][x.w]+'</small></div>').join('')+'</div><small>Last 14 days · this week: '+wk+' exercises on '+dd+' of 7 days</small></div>';
+ return o}
+function swView(sums){
+ const L=allSkills(sums),W=L.slice().sort((a,b)=>a.pct-b.pct).filter(x=>x.pct<80).slice(0,8),S=L.slice().sort((a,b)=>b.pct-a.pct).filter(x=>x.pct>=80).slice(0,6);
+ let o='<div class="card"><h2>🔴 Needs more practice</h2>'+(W.length?'<p class="mut">Lowest first-try accuracy. Only skills with 5 or more tries are shown.</p>'+skillRows(W):'<p>'+(L.length?'No weak skills found. Great work!':'Not enough data yet. Skills show up after about 5 questions of each type.')+'</p>')+'</div>';
+ o+='<div class="card"><h2>🟢 Strengths</h2>'+(S.length?skillRows(S):'<p>No skill is at 80% or more yet. Keep practising.</p>')+'</div>';
+ const rows=sums.map((s,i)=>({a:APPS[i],s})).filter(x=>x.s.avg!==null).sort((x,y)=>x.s.avg-y.s.avg);
+ o+='<div class="card"><h2>📚 Apps ranked (weakest first)</h2>'+(rows.length?rows.map(x=>'<div class="sk"><div class="skt"><span><a href="#/report/'+x.a.id+'">'+esc(x.a.name)+'</a></span><b class="'+tone(x.s.avg)+'">'+x.s.avg+'%</b></div>'+bar(x.s.avg,tone(x.s.avg))+'<small>'+x.s.tried+' exercises tried · '+trendHtml(x.s)+'</small></div>').join(''):'<p>Nothing to rank yet.</p>')+'</div>';
+ o+='<p class="mut">How it works: scores are the best result per exercise. Skill % is how often the answer was right on the first try. Small samples can mislead, so look at the trend over weeks.</p>';
+ return o}
+function parView(sums){
+ const h=hub();
+ let o='<div class="card"><h2>👪 Parent report</h2><div style="overflow-x:auto"><table class="tb"><tr><th>App</th><th>Tried</th><th>Avg</th><th>Due</th><th>Last done</th><th>Rushed</th><th>Away</th></tr>'+
+ APPS.map((a,i)=>{const s=sums[i],dl=daysSince(s.last),ru=s.rushTxt||(s.noRush||!s.nSess?'–':s.rushed+'/'+s.nSess),aw=s.awayTxt||(s.noAway||!s.nSess?'–':s.away+'/'+s.nSess);return '<tr><td><a href="#/report/'+a.id+'">'+esc(a.name)+'</a></td><td>'+s.tried+'/'+MAXEX+'</td><td>'+(s.avg===null?'–':'<b class="'+tone(s.avg)+'">'+s.avg+'%</b>')+'</td><td>'+(s.due||'0')+'</td><td>'+(dl===null?'never':(dl===0?'today':dl+'d ago'))+'</td><td>'+ru+'</td><td>'+aw+'</td></tr>'}).join('')+'</table></div>'+
+ '<ul class="mut"><li>Rushed = sessions where answers were too fast</li><li>Away = sessions where Ammar left the screen</li><li>Both are warning signs of low effort</li><li>– = that app does not record it</li><li>Due = mistakes or revisions waiting inside that app</li></ul></div>';
+ const R=tips(sums).filter(r=>r.i!=='🎯');
+ o+='<div class="card"><h2>What a parent can do this week</h2><ul>'+(R.length?R.map(r=>'<li>'+esc(r.t)+'</li>').join(''):'<li>Nothing urgent. Praise the effort!</li>')+'<li>Ask Ammar to explain 2 questions he got wrong, out loud</li><li>Check that he practises on most days, not all in one day</li></ul><button class="btn alt" onclick="window.print()">🖨 Print this report</button></div>';
+ o+='<div class="card"><h2>Saving and backup</h2><ul>'+
+  (CLOUD?'<li>Signed in as: <b>'+(sess?esc(sess.email):'nobody')+'</b></li><li>Progress is saved in the cloud every few seconds while an app is open</li><li>Signing in on another device loads the same progress</li>':'<li>Progress is saved only inside this browser on this device</li>')+
+  '<li>The backup file below is a second safety net that works without the cloud</li></ul>'+
+  (CLOUD&&sess?'<div class="row"><button class="btn alt" onclick="manualSync()">Sync now</button><button class="btn alt" onclick="signOut()">Sign out</button></div>':'')+
+  '<button class="btn" onclick="exportAll()">Back up everything</button>'+
+  '<label class="btn alt" style="text-align:center">Restore everything from a backup file<input type="file" accept=".json" style="display:none" onchange="importAll(this)"></label>'+
+  '<p class="mut">Last backup file: '+(h.lastBackup||'never')+'</p></div>';
+ return o}
+function homeView(){
+ const sums=APPS.map(summarise),h=hub(),used=sums.some(s=>s.state==='used'),since=daysSince(h.lastBackup);
+ let o='<div class="row" style="align-items:center"><h1>📚 P5 English Practice</h1><div style="text-align:right">'+chipHtml()+'</div></div>';
+ if(!storageOK)o+='<div class="msg r">⚠️ This browser is blocking saving (private mode?). Progress will NOT be kept. Open this page in a normal browser window.</div>';
+ if(CLOUD&&!sess)o+='<div class="msg y">You are using this device only. Progress here is NOT in the cloud yet.<ul><li><button class="link" onclick="offlineOnly=false;render()">Sign in to save to the cloud</button></li></ul></div>';
+ if(!CLOUD&&tab==='par')o+='<div class="msg y">Cloud saving is not switched on in this copy. Progress stays on this device only.</div>';
+ notes.slice(-4).forEach(n=>o+='<div class="msg b">ℹ️ '+esc(n)+'</div>');
+ o+=tabsHtml()+(tab==='par'&&backupDue()?'<div class="msg y">💾 Backup reminder:<ul><li>'+(since===null?'No backup file has been made yet':'Last backup file was '+since+' days ago')+'</li><li>Tap "Back up everything" below</li></ul></div>':'')+(tab==='sw'?swView(sums):(tab==='par'?parView(sums):overView(sums)));
+ o+='<p class="mut" style="text-align:center">Hub version '+HUBVER+' · each app also has its own Parent area with its own PIN</p>';
+ document.body.classList.remove('inapp');$('#app').innerHTML=o}
+function reportView(id){
+ const a=APPS.find(x=>x.id===id);if(!a){goHome();return}
+ const s=summarise(a),t=todayStr();
+ let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Back to dashboard</button><h1>'+esc(a.name)+'</h1></div><div style="text-align:right">'+chipHtml()+'</div></div>';
+ if(s.state!=='used'){o+='<div class="card"><p>'+(s.state==='bad'?'⚠️ Saved progress looks damaged. Ask a parent to restore a backup.':'Nothing to show yet. Do the first exercise!')+'</p><a class="btn" style="text-align:center;text-decoration:none" href="#/app/'+a.id+'">Open '+esc(a.name)+'</a></div>';document.body.classList.remove('inapp');$('#app').innerHTML=o;return}
+ o+='<div class="card"><div class="row"><div class="stat"><b>'+s.tried+'<small>/'+MAXEX+'</small></b><span>tried</span></div><div class="stat"><b class="'+(s.avg===null?'':tone(s.avg))+'">'+(s.avg===null?'–':s.avg+'%')+'</b><span>average best</span></div><div class="stat"><b>'+(s.stars||s.dates.size)+'</b><span>'+(s.stars?'⭐ earned':'days practised')+'</span></div><div class="stat"><b>'+s.due+'</b><span>to revise</span></div></div>'+
+  '<ul><li>Last done: '+(s.last?(s.last===t?'today':daysSince(s.last)+' days ago'):'never')+'</li>'+(s.nSess?'<li>Sessions logged: '+s.nSess+(s.noRush?'':' · rushed '+s.rushed)+(s.noAway?'':' · left screen '+s.away)+'</li>':'')+(s.trend?'<li>Recent trend: '+trendHtml(s)+'</li>':'')+s.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
+  '<a class="btn" style="text-align:center;text-decoration:none" href="#/app/'+a.id+'">▶ Open '+esc(a.name)+'</a></div>';
+ let g='';for(let i=1;i<=MAXEX;i++){const p=s.ex[i];g+='<div class="hm" style="background:'+heat(p)+'" title="Exercise '+i+(p===undefined?': not tried':': '+Math.round(p)+'%')+'">'+i+'</div>'}
+ o+='<div class="card"><h2>Exercise map</h2><div class="hmg">'+g+'</div><p class="mut"><span class="lg" style="background:#e6ebf5"></span> not tried <span class="lg" style="background:#f08a84"></span> under 50% <span class="lg" style="background:#f4bf5a"></span> 50-69% <span class="lg" style="background:#a9dc8e"></span> 70-84% <span class="lg" style="background:#4fbf7a"></span> 85%+</p></div>';
+ const weak=Object.keys(s.ex).filter(k=>s.ex[k]<60).map(Number).sort((x,y)=>x-y);
+ o+='<div class="card"><h2>🔁 Retry these</h2>'+(weak.length?'<p>Exercises under 60%: <b>'+weak.join(', ')+'</b></p><p class="mut">Redoing these gives the biggest score gain.</p>':'<p>No exercise is below 60%. Well done!</p>')+'</div>';
+ const sk=s.skills.filter(x=>x.n>=3).sort((x,y)=>x.pct-y.pct);
+ o+='<div class="card"><h2>Skills in this app</h2>'+(sk.length?'<p class="mut">First-try accuracy, weakest first.</p>'+skillRows(sk):(['vocabmcq','vocabcloze','compcloze'].includes(a.id)?'<p>This app does not save skill types, so only exercise scores are shown.</p>':'<p>Skill details appear after a few questions.</p>'))+'</div>';
+ if(s.sess.length){const R=s.sess.slice(-14);o+='<div class="card"><h2>Recent sessions</h2><div class="chart">'+R.map(x=>'<div class="col" title="'+(x.d||'')+': '+Math.round(x.pct)+'%"><div class="cb" style="height:'+Math.max(4,Math.round(x.pct))+'%;background:'+heat(x.pct)+'"></div><small>'+Math.round(x.pct)+'</small></div>').join('')+'</div><p class="mut">Latest on the right. Each bar is one session score in %.</p></div>'}
+ document.body.classList.remove('inapp');$('#app').innerHTML=o}
+async function manualSync(){await syncNow(true);render()}
+
+function appView(a){
+ document.body.classList.add('inapp');
+ $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>';themeFrame(a)}
+
+function themeFrame(a){const fr=$('#fr');if(!fr)return;let n=0;
+ const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head)return false;
+  if(String(d.location.href).indexOf('apps/')<0)return false;
+  if(!d.getElementById('p5theme')){const st=d.createElement('style');st.id='p5theme';st.textContent=document.getElementById('p5theme').textContent;d.head.appendChild(st);d.documentElement.setAttribute('data-p5app',a.id)}
+  return true}catch(e){return true}};
+ const iv=setInterval(()=>{if(put()||++n>200)clearInterval(iv)},15);fr.addEventListener('load',put)}
+function goHome(){if(location.hash)location.hash='';else route()}
+function route(){
+ const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/),pm=location.hash==='#/print',pd=location.hash.match(/^#\/printdoc\/(\w+)\/(\d+)\/(\d+)\/(ws|key)$/);
+ if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
+ if(!booted){startSession();return}
+ if(a){view='app';openId=a.id;appView(a);return}
+ if(rm&&APPS.find(x=>x.id===rm[1])){const w=view;view='report';repId=rm[1];openId=null;reportView(repId);window.scrollTo(0,0);if(w==='app')syncNow(true);return}
+ if(pm){view='print';openId=null;printMenu();window.scrollTo(0,0);return}
+ if(pd&&APPS.find(x=>x.id===pd[1])){view='printdoc';openId=null;printDoc(pd[1],+pd[2],+pd[3],pd[4]);return}
+ const was=view;view='home';openId=null;
+ if(was==='app'){render();syncNow(true)}else render()}
+function render(){
+ if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
+ if(view==='app')return;
+ if(view==='report'){reportView(repId);return}
+ if(view==='print'){printMenu();return}
+ if(view==='printdoc')return;
+ view='home';homeView()}
+
+/* ====================== PRINT WORKSHEETS ====================== */
+/* Exercises come from print_data.js (rebuilt whenever an app file is replaced). Opens only when a parent/child asks to print. */
+const PDV=1,pdCache={};let pdLoading=null;
+function pdLoad(){if(window.PD)return Promise.resolve();if(pdLoading)return pdLoading;
+ pdLoading=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='print_data.js?v='+PDV;s.onload=()=>ok();s.onerror=()=>{pdLoading=null;bad(new Error('load'))};document.head.appendChild(s)});return pdLoading}
+function pdGet(id){if(pdCache[id])return pdCache[id];const K='p5print-2026',b=atob(window.PD[id]),u=new Uint8Array(b.length);
+ for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^K.charCodeAt(i%K.length);return pdCache[id]=JSON.parse(new TextDecoder().decode(u))}
+const E2=esc,NL=n=>'<span class="ln"></span>'.repeat(n);
+const paras=t=>String(t).split(/\n\s*\n/).map(x=>'<p>'+E2(x.replace(/\n/g,' ').trim())+'</p>').join('');
+const BL=n=>'<span class="bl"><b>('+n+')</b></span>';
+const fillBlanks=(t,re)=>E2(t).replace(re,(m,n)=>BL(n));
+function hdr(a,title,total,sub){return '<div class="ph"><div><b>P5 English · '+E2(a.name)+'</b>'+(sub?' <span class="mut">· '+E2(sub)+'</span>':'')+'</div><div class="nm">Name: <i></i> Date: <i></i> Score: <i class="sc"></i> / '+total+'</div></div><h2 class="et">'+E2(title)+'</h2>'}
+const instr=t=>'<p class="ins">'+t+'</p>';
+const opts=(o,sty,colCls)=>'<div class="'+(colCls||'o4')+'">'+o.map((x,i)=>'<span><b>'+(sty==='L'?'('+String.fromCharCode(65+i)+')':'('+(i+1)+')')+'</b> '+E2(x)+'</span>').join('')+'</div>';
+const BR='<span class="br">(&emsp;&emsp;)</span>';
+function mcqList(qs,fmtS){return qs.map((q,i)=>'<div class="q"><span class="no">'+(i+1)+'.</span><div class="qb"><div>'+fmtS(q.s)+'</div>'+opts(q.o)+'</div>'+BR+'</div>').join('')}
+function keyMcq(qs){return '<ol class="ky">'+qs.map(q=>'<li><b>('+(q.a+1)+') '+E2(q.o[q.a])+'</b>'+(q.e?' <span class="mut">'+E2(q.e)+'</span>':'')+'</li>').join('')+'</ol>'}
+const blankFmt=s=>E2(s).replace(/_{2,}/g,'<span class="bl w"></span>');
+const ulFmt=s=>E2(s).replace(/\[([^\]]+)\]/g,'<u>$1</u>').replace(/_{2,}/g,'<span class="bl w"></span>');
+function synDisp(a){return a.split('//').map(x=>x.trim()).map(x=>x.replace(/\{([^}]*)\}/g,(m,g)=>{const o=g.split('|');return o.some(y=>y==='')?'('+o.filter(y=>y!=='').join('/').trim()+')':o.join('/')}).replace(/\s+/g,' ').trim()).join('  <i>or</i>  ')}
+/* Visual Text blocks, ported from the app (same look, print-friendly) */
+function vtBlocks(bl){let h='',i=0;
+ while(i<bl.length){const b=bl[i],c=b[0];
+  if(c==='L'){h+='<ul class="b-l">';while(i<bl.length&&bl[i][0]==='L'){h+='<li>'+E2(bl[i][2])+'</li>';i++}h+='</ul>';continue}
+  if(c==='G'){h+='<div class="grid">';while(i<bl.length&&bl[i][0]==='G'){const p=bl[i][2].split('|');let lab='',ti,de;if(p.length>=3){lab=p[0];ti=p[1];de=p.slice(2).join('|')}else{ti=p[0];de=p[1]||''}
+     h+='<div class="cell">'+(lab?'<b>'+E2(lab.trim())+'</b> ':'')+'<h4>'+E2(ti.trim())+'</h4><p>'+E2(de.trim())+'</p></div>';i++}h+='</div>';continue}
+  if(c==='R'){h+='<table class="tbl">';while(i<bl.length&&bl[i][0]==='R'){const r=bl[i];h+='<tr>'+r[2].map(x=>r[3]?'<th>'+E2(x)+'</th>':'<td>'+E2(x)+'</td>').join('')+'</tr>';i++}h+='</table>';continue}
+  if(c==='H')h+='<div class="b-h">'+E2(b[2])+'</div>';else if(c==='S')h+='<div class="b-s">'+E2(b[2])+'</div>';else if(c==='K')h+='<div class="b-k">'+E2(b[2])+'</div>';else if(c==='F')h+='<div class="b-f">'+E2(b[2])+'</div>';
+  else if(c==='TT')h+='<h3 class="tt">'+E2(b[2])+'</h3>';
+  else if(c==='M'){const m=b[2].split('|');h+='<div class="meta"><b>'+E2(m[0])+(m[1]!==undefined?':</b> '+E2(m.slice(1).join('|')):'</b>')+'</div>'}
+  else if(c==='P1')h+='<p class="b-p">'+E2(b[2])+'</p>';
+  else if(c==='P2')h+='<p class="b-p">'+b[2].map(s=>E2(s[1])).join(' ')+'</p>';
+  else if(c==='I')h+='<div class="b-i">'+E2(b[2])+'</div>';
+  i++}return h}
+const VTK={poster:'a poster',notice:'a notice',flyer:'a flyer',web:'a web page',email:'an email',schedule:'a schedule',sign:'a sign',ad:'an advertisement',brochure:'a brochure',infographic:'an infographic',article:'an article',form:'a form',menu:'a menu',ticket:'a ticket',letter:'a letter'};
+/* poster look, matching the updated Visual Text app: picture on top with the title over it, coloured frame */
+function vtText(ex,img){const t=ex.t,k=t.kind;let bl=t.b,ti=-1;
+ if(img)for(let j=0;j<bl.length;j++)if(bl[j][0]==='H'||bl[j][0]==='TT'){ti=j;break}
+ let h='<p class="ins">The text below shows '+(VTK[k]||'a text')+'.</p><div class="txt pz k-'+k+'" style="--h:'+((ex.id*53+97)%360)+'">'+(k==='web'?'<div class="bar2">'+E2(t.title||'www.example.sg')+'</div>':'');
+ if(img){h+='<div class="phx"><img src="'+img+'" alt="">'+(ti>=0?'<div class="ov">'+E2(bl[ti][2])+'</div>':'')+'</div>';if(ti>=0)bl=bl.slice(0,ti).concat(bl.slice(ti+1))}
+ return h+'<div class="pb">'+vtBlocks(bl)+'</div></div>'}
+const letters=(a)=>'<table class="ot">'+a.map((o,n)=>'<tr><td class="n">('+(n+1)+')</td>'+o.map((x,k)=>'<td><b>('+String.fromCharCode(65+k)+')</b> '+E2(x)+'</td>').join('')+'</tr>').join('')+'</table>';
+const kt=(head,rows)=>'<table class="kt"><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const name=(e,i)=>'Exercise '+(i+1)+(e.t?': '+e.t:'');
+const mcqType={total:()=>10,ws(a,e,i){return hdr(a,name(e,i),10,e.sub)+instr(e.ins)+mcqList(e.q,ulFmt)},key:(a,e)=>keyMcq(e.q),title:name};
+const PR={
+ vocabmcq:mcqType,
+ grammcq:mcqType,
+ vocabcloze:{ws(a,e,i){return hdr(a,name(e,i),10)+instr('Choose the best word for each blank. Write the <b>letter</b> of your answer in the blank.')+'<div class="pass">'+paras(e.p).replace(/\{(\d+)\}/g,(m,n)=>BL(n))+'</div>'+letters(e.q.map(q=>q.o))},
+  key:(a,e)=>kt(['No.','Answer','Why'],e.q.map((q,n)=>[n+1,'<b>('+String.fromCharCode(65+q.a)+') '+E2(q.o[q.a])+'</b>',E2(q.e)])),title:name},
+ gramcloze:{ws(a,e,i){return hdr(a,name(e,i),10)+instr('Choose the best word from the box for each blank. Write the <b>letter</b> of your answer in the blank. Use each letter only once.')+
+  '<div class="wbox">'+e.box.map(b=>'<span><b>('+b[0]+')</b> '+E2(b[1])+'</span>').join('')+'</div><div class="pass">'+paras(e.p).replace(/\{(\d+)\}/g,(m,n)=>BL(n))+'</div>'},
+  key:(a,e)=>kt(['No.','Answer','Type','Why'],e.ans.map((x,n)=>[n+1,'<b>('+x[0]+') '+E2(x[1])+'</b>',E2(x[2]),E2(x[3])])),title:name},
+ editing:{ws(a,e,i){let n=0;const body=E2(e.p).replace(/\[(\d+)\|([^\]]*)\]/g,(m,k,w)=>'<u>'+w+'</u><sup>('+k+')</sup>');
+  const pp=body.split(/\n\s*\n/).map(x=>'<p>'+x.replace(/\n/g,' ').trim()+'</p>').join('');
+  return hdr(a,name(e,i),10)+instr('Each of the <b>10 underlined words</b> has a spelling or grammar mistake. Write the correct word in the table below.')+'<div class="pass">'+pp+'</div>'+
+  '<table class="at">'+[0,1,2,3,4].map(r=>'<tr>'+[r+1,r+6].map(n=>'<td class="n">('+n+')</td><td class="wr"></td>').join('')+'</tr>').join('')+'</table>'},
+  key:(a,e)=>kt(['No.','Mistake','Correct','Type'],e.ans.map((x,n)=>[n+1,E2(x[0]),'<b>'+E2(x[1])+'</b>',E2(x[2])])),title:name},
+ compcloze:{ws(a,e,i){return hdr(a,name(e,i),15)+instr('Read the passage. Fill in each blank with <b>one suitable word</b>.')+'<div class="pass ccp">'+e.p.map(p=>'<p>'+E2(p).replace(/\{(\d+)\}/g,(m,n)=>'<span class="bl w2"><b>('+n+')</b></span>')+'</p>').join('')+'</div>'},
+  key:(a,e)=>kt(['No.','Accepted answers'],e.ans.map((x,n)=>[n+1,'<b>'+x.map(E2).join(' / ')+'</b>'])),title:name},
+ compoe:{ws(a,e,i){
+  const ps='<div class="lines">'+e.lines.map(l=>'<div class="l'+(l[1]?' ps':'')+'"><span class="ln0">'+(l[0]%5===0||l[0]===1?l[0]:'')+'</span><span class="pn">'+(l[1]||'')+'</span><span>'+E2(l[2])+'</span></div>').join('')+'</div>';
+  const qs=e.q.map((q,n)=>{let b='',text=q.q;
+   if(q.t==='s')b=NL(q.m>=2?4:3);else if(q.t==='p')b=NL(1);
+   else if(q.t==='v'){text='Choose '+q.rows.length+' words from paragraphs '+q.pr.join(' and ')+' which have similar meanings to the words below.';b='<table class="rt"><tr><th>Meaning</th><th>Word from the passage</th></tr>'+q.rows.map(r=>'<tr><td>'+E2(r)+'</td><td class="wr"></td></tr>').join('')+'</table>'}
+   else if(q.t==='r'){text='Look at the table below. What do the words in the left column refer to in the passage? Write your answers in the column on the right.';b='<table class="rt"><tr><th>Word(s) from the passage</th><th>What the word refers to</th></tr>'+q.rows.map(r=>'<tr><td>'+E2(r)+'</td><td class="wr tall"></td></tr>').join('')+'</table>'}
+   else b='<table class="rt tq"><tr><th></th><th>Statement</th><th>True / False</th><th>Reason</th></tr>'+q.rows.map((r,k)=>'<tr><td>'+String.fromCharCode(97+k)+')</td><td>'+E2(r)+'</td><td class="tf">☐ True<br>☐ False</td><td class="wr"></td></tr>').join('')+'</table>';
+   return '<div class="q oq"><span class="no">'+(n+1)+'.</span><div class="qb"><div>'+E2(text)+'</div>'+b+'</div><span class="mk">['+q.max+']</span></div>'}).join('');
+  return hdr(a,name(e,i),e.total)+instr('Read the passage carefully. Line numbers are on the left. Then answer the questions. The number of marks is shown in [ ].')+ps+'<div class="oeq">'+qs+'</div>'},
+  key:(a,e)=>'<ol class="ky">'+e.q.map(q=>'<li><b>'+E2(q.ans)+'</b> <span class="mut">['+q.max+(q.max>1?' marks':' mark')+']</span></li>').join('')+'</ol>',title:name},
+ synth:{ws(a,e,i){return hdr(a,name(e,i),10)+instr('Rewrite the given sentence(s) using the word(s) provided. Your answer must be in <b>one</b> sentence. The meaning must stay the <b>same</b>. Each question is worth 2 marks.')+
+  e.q.map((q,n)=>'<div class="q sq"><span class="no">'+(n+1)+'.</span><div class="qb"><div>'+E2(q.g)+'</div><div class="lead"><b>'+E2(q.lead)+'</b><span></span></div>'+NL(2)+'</div><span class="mk">[2]</span></div>').join('')},
+  key:(a,e)=>'<ol class="ky">'+e.q.map(q=>'<li><b>'+E2(q.lead+' '+q.ans)+'</b> <span class="mut">('+E2(q.k)+') '+E2(q.h)+'</span></li>').join('')+'</ol>',title:name},
+ visual:{ws(a,e,i,d){return '<div class="vx">'+hdr(a,'Exercise '+(i+1)+': '+e.name,5)+instr('Read the text carefully. Then answer the questions. Write the number of your answer (1, 2, 3 or 4) in the brackets.')+vtText(e,d.img[i])+
+  '<div class="vq">'+e.q.map((q,n)=>'<div class="q"><span class="no">'+(n+1)+'.</span><div class="qb"><div>'+E2(q.s)+'</div>'+opts(q.o)+'</div>'+BR+'</div>').join('')+'</div></div>'},
+  key:(a,e)=>keyMcq(e.q),title:(e,i)=>'Exercise '+(i+1)+': '+e.name}
+};
+const PRINT_CSS=`
+.pdoc{background:#fff;color:#000;font:10.5pt/1.4 Georgia,"Times New Roman",serif;max-width:210mm;margin:0 auto;padding:12mm 14mm;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.ptool{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #d4ddf0;padding:8px 10px;margin:-14px -14px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:14px system-ui,sans-serif}
+.ptool button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;background:#e3ebfb;color:#1f4fb8}.ptool button.go{background:#2f6fed;color:#fff}.ptool small{flex-basis:100%}
+.pdoc section{break-before:page}.pdoc section:first-of-type{break-before:auto}.pdoc section.kk{break-before:auto;break-inside:avoid;margin-bottom:8mm}
+.pdoc h2.et{font-size:15pt;margin:2mm 0 2mm}.pdoc .ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2mm 10px;border-bottom:1.5pt solid #000;padding-bottom:2mm;font:10pt system-ui,sans-serif}
+.pdoc .nm{white-space:nowrap}.pdoc .nm i{display:inline-block;width:32mm;border-bottom:.7pt solid #000;height:1em;vertical-align:baseline}.pdoc .nm i.sc{width:10mm}
+.pdoc .mut{color:#555}.pdoc .ins{font:italic 10pt system-ui,sans-serif;margin:2mm 0 4mm}
+.pdoc .q{display:flex;gap:3mm;margin:0 0 3.2mm;break-inside:avoid}.pdoc .no{font-weight:700;min-width:6mm}.pdoc .qb{flex:1}.pdoc .br{white-space:nowrap;align-self:flex-start}.pdoc .mk{font-weight:700;white-space:nowrap}
+.pdoc .o4{display:grid;grid-template-columns:1fr 1fr;gap:.4mm 6mm;margin-top:1mm}.pdoc .o1{margin-top:1.5mm}.pdoc .o1 span{display:block;margin:.8mm 0}
+.pdoc .ln{display:block;border-bottom:.7pt solid #444;height:8mm}.pdoc .use{margin-top:1mm;font-size:10pt}
+.pdoc .bl{display:inline-block;min-width:20mm;border-bottom:.7pt solid #000;text-align:left;font-size:8.5pt;line-height:1.1;margin:0 1mm;white-space:nowrap}.pdoc .bl.w{min-width:24mm}
+.pdoc .pass{line-height:2.1;text-align:left}.pdoc .pass p{margin:0 0 3mm;orphans:3;widows:3}.pdoc .oep{line-height:1.6}
+.pdoc .pp{display:flex;gap:3mm}.pdoc .pn{font:700 9pt system-ui,sans-serif;min-width:5mm;color:#555;padding-top:.7mm}.pdoc .pp p{flex:1;margin:0 0 3mm}
+.pdoc .wbox{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm 3mm;border:1pt solid #000;padding:3mm;margin:0 0 4mm;break-inside:avoid;font:10.5pt system-ui,sans-serif}
+.pdoc table{border-collapse:collapse;width:100%}.pdoc .ot,.pdoc .at,.pdoc .rt,.pdoc .kt{break-inside:avoid;margin:3mm 0}
+.pdoc .ot td{padding:1mm 2mm;border-bottom:.5pt solid #bbb;font:10pt system-ui,sans-serif}.pdoc .ot td.n{font-weight:700;width:11mm}
+.pdoc .at td{padding:2mm;border:.7pt solid #000;height:9mm}.pdoc .at td.wr{width:34%}
+.pdoc .rt th,.pdoc .rt td{border:.7pt solid #000;padding:1.5mm 2mm;vertical-align:top;font:10pt system-ui,sans-serif;text-align:left}.pdoc .rt td.wr{min-width:45mm;height:9mm}.pdoc .rt td.tf{white-space:nowrap}
+.pdoc .oq{margin-bottom:6mm}.pdoc .tq td.wr{height:15mm;width:36%}.pdoc .tq td.tf{width:15%}.pdoc .tq td:first-child{width:7mm}
+.pdoc .ky{margin:2mm 0;padding-left:7mm;font:10.5pt/1.45 system-ui,sans-serif}.pdoc .ky li{margin:1.2mm 0;break-inside:avoid}
+.pdoc .kt th,.pdoc .kt td{border:.5pt solid #777;padding:1mm 2mm;text-align:left;font:9.5pt system-ui,sans-serif;vertical-align:top}.pdoc .kt th{background:#e8e8e8}
+.pdoc h3.kh{font:700 12pt system-ui,sans-serif;margin:0 0 2mm;border-bottom:1pt solid #000}
+.pdoc .tl{font:700 11pt system-ui,sans-serif;margin:3mm 0 1mm}
+.pdoc .txt{border:1.5pt solid #333;border-radius:3mm;padding:3mm 4mm;margin:0 0 4mm;break-inside:avoid;font:10.5pt/1.4 system-ui,sans-serif}
+.pdoc .txt img{display:block;width:100%;max-height:55mm;object-fit:cover;margin:0 0 2mm;border:.5pt solid #777}
+.pdoc .b-h{font:800 15pt system-ui;text-align:center;margin:1mm 0}.pdoc .b-s,.pdoc .b-k{font-weight:700;margin:.5mm 0}.pdoc .b-f{font-style:italic;text-align:center;margin-top:2mm}
+.pdoc .k-poster .b-k,.pdoc .k-flyer .b-k,.pdoc .k-ad .b-k,.pdoc .k-poster .b-s,.pdoc .k-flyer .b-s{text-align:center}
+.pdoc .b-p{margin:1.5mm 0}.pdoc .tt{margin:1mm 0;font-size:12.5pt}.pdoc .meta{margin:.4mm 0;font-size:10pt}.pdoc .b-l{margin:1mm 0;padding-left:5mm}
+.pdoc .grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm;margin:2mm 0}.pdoc .cell{border:.8pt solid #555;border-radius:2mm;padding:1.5mm 2.5mm;break-inside:avoid}.pdoc .cell h4{display:inline;margin:0}.pdoc .cell p{margin:.5mm 0 0;font-size:9.5pt}
+.pdoc .tbl th{background:#ddd;border:.7pt solid #555;padding:1mm 2mm;text-align:left}.pdoc .tbl td{border:.7pt solid #777;padding:1mm 2mm}
+.pdoc .bar2{background:#eee;border-bottom:.7pt solid #777;margin:-3mm -4mm 2mm;padding:1.5mm 3mm;font-size:9pt}.pdoc .b-i{border:.7pt dashed #666;padding:2mm;font-style:italic;margin:1.5mm 0}
+.pdoc .vq{margin-top:3mm}
+.pdoc .ccp{line-height:2.2}.pdoc .bl.w2{min-width:30mm}
+.pdoc .lines{font:10.5pt/1.3 Georgia,"Times New Roman",serif;margin:0 0 4mm}.pdoc .lines .l{display:flex;gap:2mm;break-inside:avoid}.pdoc .ln0{width:7mm;text-align:right;color:#555;font:8.5pt system-ui,sans-serif;padding-top:.6mm}.pdoc .lines .pn{width:4mm;padding-top:.4mm}.pdoc .lines .l.ps{margin-top:1mm}
+.pdoc .oeq{break-before:page}
+.pdoc .rt td.tall{height:11mm}.pdoc .rt{break-inside:avoid}.pdoc .at td.n{width:11mm;font-weight:700}
+.pdoc .sq{margin-bottom:5mm}.pdoc .lead{display:flex;gap:3mm;align-items:flex-end;margin-top:2mm;height:8mm}.pdoc .lead span{flex:1;border-bottom:.7pt solid #444}
+.pdoc .txt.pz{padding:0;overflow:hidden;border:2.5pt solid hsl(var(--h) 55% 36%);border-radius:4mm;background:hsl(var(--h) 75% 97%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pdoc .pz *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pdoc .pz .bar2{margin:0}.pdoc .pz .phx{position:relative;line-height:0}.pdoc .pz .phx img{display:block;width:100%;height:46mm;object-fit:cover;margin:0;border:0}
+.pdoc .pz .ov{position:absolute;left:0;right:0;bottom:0;padding:9mm 4mm 2mm;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font:900 16pt/1.2 system-ui,sans-serif;text-align:center}
+.pdoc .pz .pb{padding:2.5mm 4mm 3mm}
+.pdoc .pz .b-s{display:table;margin:0 auto 2mm;background:hsl(var(--h) 60% 34%);color:#fff;padding:.8mm 4mm;border-radius:99px;text-align:center}
+.pdoc .pz .b-k{background:hsl(var(--h) 90% 88%);border:1pt solid hsl(var(--h) 55% 45%);border-radius:3mm;padding:1.2mm 3mm;text-align:center;font-size:12pt;margin:2mm 0}
+.pdoc .pz .b-p,.pdoc .pz .meta{background:#fff;border-radius:2mm;padding:1mm 2.5mm;margin:1.2mm 0}
+.pdoc .pz .b-l{background:#fff;border:1pt dashed hsl(var(--h) 45% 55%);border-radius:3mm;padding:1.5mm 3mm 1.5mm 8mm}
+.pdoc .pz .tbl td,.pdoc .pz .grid .cell{background:#fff}
+.pdoc .pz .b-f{background:hsl(var(--h) 55% 34%);color:#fff;font-style:normal;font-weight:700;text-align:center;margin:2.5mm -4mm -3mm;padding:1.5mm 3mm}
+.pdoc .k-vt,.pdoc .vx{}
+.pdoc .vx .ph{padding-bottom:1mm}.pdoc .vx h2.et{margin:1mm 0 0;font-size:13pt}.pdoc .vx .ins{margin:.8mm 0 1.5mm}
+.pdoc .vx .txt{font-size:9.5pt;line-height:1.28;margin-bottom:2mm}.pdoc .vx .pz .phx img{height:54mm;object-position:50% 35%}.pdoc .vx .pz .ov{font-size:14pt;padding:6mm 4mm 1.5mm}
+.pdoc .vx .pz .pb{padding:1.5mm 3mm 2mm}.pdoc .vx .pz .b-f{margin:1.5mm -3mm -2mm;padding:1mm 3mm}.pdoc .vx .pz .b-k{font-size:10.5pt;margin:1mm 0;padding:.8mm 2mm}
+.pdoc .vx .pz .b-p,.pdoc .vx .pz .meta{margin:.7mm 0;padding:.6mm 2mm}.pdoc .vx .pz .b-l{margin:.8mm 0;padding:.8mm 2mm .8mm 7mm}.pdoc .vx li{margin:0}.pdoc .vx .grid{margin:1mm 0;gap:1.2mm}.pdoc .vx .cell{padding:.8mm 2mm}.pdoc .vx .cell p{font-size:8.8pt;line-height:1.25}
+.pdoc .vx .tbl td,.pdoc .vx .tbl th{padding:.5mm 2mm}.pdoc .vx .b-h{font-size:13pt}.pdoc .vx .pz .b-s{margin:0 auto 1mm;padding:.4mm 3mm}
+.pdoc .vx .vq{margin-top:1.5mm;font-size:10pt;line-height:1.3}.pdoc .vx .q{margin-bottom:1.6mm}.pdoc .vx .o4{margin-top:.3mm;gap:0 5mm}
+@page{size:A4;margin:12mm 12mm 14mm}
+@media print{body,html{background:#fff!important}#app{max-width:none!important;padding:0!important;margin:0!important}.ptool{display:none!important}.pdoc{box-shadow:none;padding:0;max-width:none}}
+`;
+function printMenu(){
+ const sel=(id,v)=>'<select id="'+id+'">'+Array.from({length:50},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===v?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';
+ let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Back to dashboard</button><h1>🖨 Print worksheets</h1></div></div>'+
+ '<div class="card"><ul><li>Pick an app and the exercises to print</li><li>"Worksheet" = questions only, for Ammar</li><li>"Answers" = answer key with explanations, for a parent (needs the parent PIN)</li><li>Printing works from any browser on a computer or tablet connected to a printer</li></ul></div>';
+ APPS.forEach(a=>{o+='<div class="card"><b>'+esc(a.name)+'</b><div class="mut">'+esc(a.what)+'</div><div class="row" style="align-items:end;margin-top:8px"><label>From exercise<br>'+sel('f_'+a.id,1)+'</label><label>To exercise<br>'+sel('t_'+a.id,1)+'</label></div>'+
+  '<div class="row"><button class="btn" onclick="doPrint(\''+a.id+'\',\'ws\')">🖨 Worksheet</button><button class="btn alt" onclick="doPrint(\''+a.id+'\',\'key\')">🔑 Answers (parent)</button></div></div>'});
+ document.body.classList.remove('inapp');$('#app').innerHTML=o}
+function doPrint(id,mode){let f=+$('#f_'+id).value,t=+$('#t_'+id).value;if(t<f){const x=f;f=t;t=x}location.hash='#/printdoc/'+id+'/'+f+'/'+t+'/'+mode}
+
+/* ---- parent PIN for the answer key (kept on this device only) ---- */
+let pinUntil=0,pinFail=0,pinLock=0;
+const pinHash=p=>sig('p5hub|'+p);
+function pinScreen(msg){const h=hub(),setup=!h.pin;document.body.classList.remove('inapp');
+ $('#app').innerHTML='<div class="card"><h2>🔒 '+(setup?'Create a parent PIN':'Parent PIN needed')+'</h2><ul><li>'+(setup?'The answer key is locked so Ammar cannot open it by himself':'Enter the 4-digit parent PIN to see the answers')+'</li>'+(setup?'<li>Choose 4 digits and remember them</li><li>This PIN is saved on this device only</li>':'')+'</ul>'+
+ '<input type="password" id="pn1" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="width:100%;font-size:20px;padding:12px;border:2px solid #d4ddf0;border-radius:10px;margin:6px 0">'+
+ (setup?'<input type="password" id="pn2" inputmode="numeric" maxlength="4" placeholder="Type the PIN again" autocomplete="off" style="width:100%;font-size:20px;padding:12px;border:2px solid #d4ddf0;border-radius:10px;margin:6px 0">':'')+
+ (msg?'<div class="msg r">'+esc(msg)+'</div>':'')+'<button class="btn" onclick="pinSubmit()">'+(setup?'Save PIN and open answers':'Open answers')+'</button><button class="btn alt" onclick="location.hash=\'#/print\'">← Back</button>'+(setup?'':'<button class="link" onclick="pinReset()">Forgot the PIN?</button>')+'</div>'}
+function pinSubmit(){const h=hub(),a=($('#pn1')||{}).value||'',b=$('#pn2');
+ if(Date.now()<pinLock){pinScreen('Too many wrong tries. Wait '+Math.ceil((pinLock-Date.now())/1000)+' seconds.');return}
+ if(!/^\d{4}$/.test(a)){pinScreen('The PIN must be exactly 4 digits.');return}
+ if(!h.pin){if(!b||b.value!==a){pinScreen('The two PINs do not match. Try again.');return}h.pin=pinHash(a);hubSave(h)}
+ else if(h.pin!==pinHash(a)){pinFail++;if(pinFail>=3){pinFail=0;pinLock=Date.now()+30000;pinScreen('Wrong PIN. Locked for 30 seconds.')}else pinScreen('Wrong PIN. Try again.');return}
+ pinFail=0;pinUntil=Date.now()+10*60000;route()}
+function pinReset(){const t=prompt('Only a parent should do this.\nType RESET to remove the current PIN, then create a new one.');
+ if(t==='RESET'){const h=hub();delete h.pin;hubSave(h);pinScreen()}}
+async function printDoc(id,f,t,mode){
+ if(mode==='key'&&Date.now()>=pinUntil){pinScreen();return}
+ const a=APPS.find(x=>x.id===id);document.body.classList.remove('inapp');
+ $('#app').innerHTML='<div class="card"><p>Preparing your '+(mode==='key'?'answer key':'worksheet')+'…</p><small>The first time can take a few seconds.</small></div>';
+ try{await pdLoad()}catch(e){$('#app').innerHTML='<div class="msg r">Could not load the exercises. Check the internet connection and try again.<br><button class="link" onclick="location.reload()">Reload</button> <button class="link" onclick="location.hash=\'#/print\'">Back</button></div>';return}
+ if(view!=='printdoc'||location.hash.indexOf('#/printdoc/'+id)!==0)return;
+ let d,P=PR[id];try{d=pdGet(id)}catch(e){$('#app').innerHTML='<div class="msg r">The print data looks damaged. Ask a parent to re-upload print_data.js.</div>';return}
+ const list=id==='visual'?d.ex:d,html=[];
+ if(!P||!list){$('#app').innerHTML='<div class="msg r">The print data does not match. Re-upload print_data.js.</div>';return}
+ for(let n=f;n<=t&&n<=list.length;n++){const e=list[n-1],i=n-1;
+  if(mode==='key')html.push('<section class="kk"><h3 class="kh">Answer key · '+esc(a.name)+' · '+esc(P.title(e,i))+'</h3>'+P.key(a,e,i)+'</section>');
+  else html.push('<section>'+P.ws(a,e,i,d)+'</section>')}
+ const cnt=Math.min(t,list.length)-f+1;
+ $('#app').innerHTML='<style>'+PRINT_CSS+'</style><div class="ptool"><button onclick="location.hash=\'#/print\'">← Back</button><button class="go" onclick="window.print()">🖨 Print</button><b>'+esc(a.name)+' · '+(mode==='key'?'Answers':'Worksheet')+' · '+(cnt>1?'Exercises '+f+' to '+t:'Exercise '+f)+'</b>'+
+  '<small>In the print window: Paper = A4 · Scale = 100% · Margins = Default · turn OFF "Headers and footers". Check the preview before printing.</small></div><div class="pdoc">'+html.join('')+'</div>';
+ window.scrollTo(0,0)}
+
+/* ====================== start-up and timers ====================== */
+window.addEventListener('hashchange',route);
+window.addEventListener('pageshow',e=>{if(e.persisted&&view==='home')render()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){syncNow(false);return}
+ if(view==='home'||view==='report'){render();syncNow(Date.now()-lastPull>15000)}else syncNow(false)});
+window.addEventListener('online',()=>syncNow(view!=='app'));
+window.addEventListener('pagehide',()=>{syncNow(false)});
+setInterval(()=>{if(!CLOUD||!sess||!booted||document.hidden)return;
+ if(pending().length)syncNow(false);
+ else if(view==='home'&&Date.now()-lastPull>PULL_MS)syncNow(true)},POLL_MS);
+if(!location.hash||/^#\/app\//.test(location.hash)){/* nothing to do: route() decides */}
+if(CLOUD&&sess){try{checkAccount()}catch(e){}}
+route();
+</script>
+</body>
+</html>

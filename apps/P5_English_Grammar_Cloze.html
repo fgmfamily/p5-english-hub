@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 English Grammar Cloze - Daily Practice</title><style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--blue:#2563eb;--blue2:#1d4ed8;--g:#16a34a;--o:#d97706;--r:#dc2626;--line:#e3e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;background:#1e3a8a;color:#fff}
+.brand b{font-size:20px;margin-right:8px}.brand span{opacity:.85;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip2{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px}
+nav button{border:0;background:none;padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;color:var(--mute);white-space:nowrap;cursor:pointer}
+nav button.on{background:#e8efff;color:var(--blue2);font-weight:600}
+main{max-width:860px;margin:0 auto;padding:12px 12px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{margin:0 0 8px;font-size:19px}h3{margin:0 0 8px;font-size:16px}
+.pts{margin:6px 0;padding-left:20px}.pts li{margin:3px 0}.pts.small{font-size:14px;color:#344054}
+.mute{color:var(--mute);font-size:14px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;display:inline-block}
+.btn.big{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600;padding:12px 18px}
+.btn.big:hover{background:var(--blue2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{background:#fff1f1;color:var(--r);border-color:#f5b5b5}
+.link{border:0;background:none;color:var(--blue);cursor:pointer;font:inherit;padding:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font:inherit;cursor:pointer;min-height:86px}
+.tile b{color:var(--blue);font-size:18px}.tile span{font-size:13px;line-height:1.25}.tile small{color:var(--mute);margin-top:auto}
+.tile .g{color:var(--g);font-weight:600}.tile .o{color:var(--o)}
+.tile.done{background:#f0fdf4;border-color:#bbf7d0}.tile.lock{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row h2{flex:1;margin:0}.clock{font-variant-numeric:tabular-nums;color:var(--mute)}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.bankcard{position:sticky;top:0;z-index:5;max-height:40vh;overflow:auto;padding:8px 10px;box-shadow:0 4px 10px rgba(16,24,40,.08)}
+.bankcard .word{padding:6px 10px;min-height:40px;font-size:15px}
+.word{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;cursor:pointer;min-height:44px}
+.word i{font-style:normal;font-weight:700;color:var(--blue);min-width:18px}
+.word.sel{border-color:var(--blue);background:#e8efff}
+.word.ok{border-color:var(--g);background:#dcfce7}.word.bad{border-color:var(--r);background:#fee2e2}.word.show{border-color:var(--g)}
+.passage{font-size:18px;line-height:2.5}
+.blank{font:inherit;display:inline-block;min-width:96px;text-align:center;padding:0 8px;margin:0 2px;border:0;border-bottom:3px solid #94a3b8;background:#f8fafc;border-radius:6px 6px 0 0;cursor:pointer;color:var(--ink)}
+.blank sup{color:var(--blue);font-weight:700;font-size:12px;margin-right:4px}
+.blank.act{border-bottom-color:var(--blue);background:#e8efff}
+.blank.rush{border-bottom-color:var(--o);background:#fff7ed}
+.blank.ok{border-bottom-color:var(--g);background:#dcfce7;cursor:default}
+.blank.bad{border-bottom-color:var(--r);background:#fee2e2;cursor:default}
+.blank.retry{border-bottom-color:var(--r)}
+.noselect{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.msg{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 14px;margin:12px 0}.msg.good{background:#f0fdf4;border-color:#bbf7d0}
+.res{list-style:none;padding:0;margin:8px 0}.res li{padding:7px 10px;border-radius:8px;margin:4px 0;background:#f8fafc;border-left:4px solid var(--line)}
+.res li.g{border-left-color:var(--g)}.res li.o{border-left-color:var(--o)}.res li.r{border-left-color:var(--r);background:#fff5f5}
+.ans{display:block;color:#1e3a8a;margin-top:2px;font-size:14px}
+.bars .bar{display:grid;grid-template-columns:190px 1fr 46px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.track{background:#eef2f7;border-radius:6px;height:12px;overflow:hidden}.fill{height:100%;background:#cbd5e1}.fill.g{background:var(--g)}.fill.o{background:var(--o)}.fill.r{background:var(--r)}
+.tip{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.sent{font-size:19px;line-height:1.7;margin:6px 0 12px}.opts{display:flex;gap:8px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.dlg{background:#fff;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.dlg input{display:block;width:100%;font:inherit;font-size:18px;padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:10px;letter-spacing:3px}
+.err{color:var(--r);min-height:1.2em;margin:4px 0}
+.ci{border-top:1px solid var(--line);padding:8px 0}.pick{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer}.pick.on{border-color:var(--blue);background:#e8efff}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(30px);background:#1e293b;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){.bars .bar{grid-template-columns:110px 1fr 40px}.passage{font-size:17px}}
+</style></head><body><div id="app"></div><script>const EX=[];
+/* Exercises 1-10. Blank format: {word|TAG|short reason}. d = 6 decoy words (5 are used each time). */
+EX.push({t:"Hawker Centres",d:"against,whose,many,been,until,she",p:"Hawker centres {are|S|Plural subject 'centres' takes 'are'} a big part of life in Singapore. {Every|D|'Every' goes with a singular noun: every morning} morning, many people queue {at|P|You queue 'at' a stall} their favourite stalls to buy breakfast {before|C|Breakfast comes first, then work} going to work. {Although|C|Shows contrast: the food is cheap, yet the cooks are proud} the food is cheap, the cooks take great pride {in|P|Take pride 'in' something} what they sell.\n\nSome stalls have been run {by|P|Passive voice: the doer follows 'by'} the same family for fifty years, and the recipes {were|A|Past passive with plural 'recipes'} passed down from father to son. {If|C|Condition: 'if' you visit at lunchtime} you visit during lunchtime, you must expect a long queue {because|C|Gives the reason: the crowd is large} the crowd can be very large."});
+
+EX.push({t:"The MRT",d:"which,whom,versus,themselves,was,every",p:"The MRT system {has|A|Singular subject 'system' + present perfect 'has changed'} changed the way Singaporeans travel. {Since|P|'Since' + a starting point in time (1987)} the first train ran in 1987, new lines {have|A|Plural subject 'lines' takes 'have'} been added across the island. Today, commuters can travel from one end of Singapore {to|P|'From ... to ...' marks the two ends} the other in under ninety minutes.\n\nCommuters {should|M|Modal that gives advice about good manners} let passengers leave the train {before|C|Order of actions: exit first, then board} they board it. Seats near the doors are meant for the elderly, {who|L|Relative pronoun for people} may find it difficult to stand. {Neither|D|'Neither ... nor' pairs two negatives} loud music {nor|C|Pairs with 'neither'} noisy phone calls are welcome, as they disturb {other|D|'Other' + plural noun: other passengers} passengers."});
+
+EX.push({t:"Gardens by the Bay",d:"were,among,until,yourself,any,her",p:"Gardens by the Bay {is|S|One place, so singular 'is'} one of Singapore's most popular attractions. It {was|A|Past simple for something finished in 2012} opened to the public in 2012, and millions of visitors {have|A|Plural subject 'visitors' + 'have walked'} walked beneath its giant Supertrees since then. These tall structures, {which|L|Relative pronoun for things} look like metal trees, are covered {with|P|'Covered with' plants} climbing plants and ferns. Inside the Cloud Forest dome, the air is kept cool {so|C|'So that' shows purpose} that plants from high mountains can grow there.\n\nVisitors {may|M|Permission: they are allowed to take photos} take photos, {but|C|Contrast: photos allowed, picking flowers not} they must not pick the flowers. Many families come {for|P|Come 'for' a picnic: the purpose} a picnic {on|P|'On' weekends} weekends."});
+
+EX.push({t:"Recycling at School",d:"although,regarding,little,herself,were,until",p:"Our school {has|A|Singular subject 'school' + present perfect} started a new recycling programme this year. {Each|D|'Each' + singular noun: each class} class is given three bins {for|P|'For' shows purpose: bins for paper, plastic and cans} paper, plastic and metal cans. Pupils {must|M|A strong rule they have to obey} wash the containers {before|C|Washing comes first, then putting in the bin} putting them into the bins, {otherwise|K|'Otherwise' = if not: dirty items cannot be recycled} the dirty items cannot be recycled.\n\nAt the end of every month, the class {whose|L|'Whose' shows belonging: the class's pupils} pupils collect the most paper wins a small prize. {Both|D|'Both' refers to two groups} the pupils and the teachers are proud {of|P|'Proud of' something} the results, and they hope other schools will follow {their|R|Possessive pronoun for 'schools'} example."});
+
+EX.push({t:"A Rainy Day",d:"unless,than,does,ourselves,few,herself",p:"Last Saturday, Mei Ling {was|A|Past continuous: 'was' + walking} walking home from the library {when|C|'When' links an ongoing action to a sudden event} it suddenly began to rain. She had forgotten her umbrella, {so|C|Result: no umbrella, so she ran} she ran {towards|P|Movement 'towards' the nearest bus stop} the nearest bus stop. By the time she arrived, her bag and shoes {were|A|Plural subject 'bag and shoes'} completely soaked.\n\nAn old man {who|L|Relative pronoun for a person} was waiting beside her offered to share his umbrella {with|P|Share something 'with' someone} her. {Although|C|Contrast: bus late, yet she was not upset} the bus was late, she did not feel upset {because|C|Gives the reason: the stranger was kind} the kind stranger had made her day. When she reached home, her mother handed her a towel and {some|D|'Some' + uncountable noun: some hot tea} hot tea."});
+
+EX.push({t:"Coral Reefs",d:"unless,whose,against,did,much,himself",p:"Coral reefs {are|S|Plural subject 'reefs' takes 'are'} sometimes called the rainforests of the sea. Although they cover {less|X|'Less than' compares amounts} than one per cent of the ocean floor, they are home {to|P|Home 'to' many species} about a quarter of all marine life. Tiny animals called polyps build the reef by {themselves|R|Reflexive pronoun for 'polyps'} over thousands of years.\n\nUnfortunately, many reefs {have|A|Plural subject + present perfect 'have been damaged'} been damaged. Rising sea temperatures make coral lose its colour, {which|L|Refers to the whole idea: the colour loss} is known as bleaching. {If|C|Condition: if nothing is done} nothing is done, scientists warn that most reefs {will|M|Prediction about the future} disappear by 2050. We can help {by|P|'By' + -ing: ways of helping} avoiding products that harm the oceans. {Every|D|'Every' + singular noun} small action counts."});
+
+EX.push({t:"The Honeybee",d:"whose,beside,nothing,were,himself,although",p:"A honeybee colony {is|S|Singular subject 'colony' takes 'is'} made up of one queen, thousands of workers and {a|D|'A few' = some} few drones. The workers, {who|L|Relative pronoun for creatures doing the action} are all female, collect nectar from flowers {and|C|Joins two actions} turn it into honey.\n\nWhen a worker finds a good patch of flowers, she tells her sisters where it is {by|P|'By' + -ing: the way she tells them} dancing in a special pattern. The angle of the dance shows {how|C|'How' introduces the clause about distance} far away the flowers are. {Without|P|'Without' = if there were no bees} bees, many crops {would|M|Imagined situation: would fail} fail, {since|C|'Since' = because} bees carry pollen from flower {to|P|'From flower to flower' is a fixed phrase} flower."});
+
+EX.push({t:"Chinese New Year",d:"himself,against,does,anything,unless,herself",p:"Chinese New Year is the busiest time {of|P|'Time of the year'} the year for many families. Weeks {before|P|'Before' = earlier than the festival} the festival, people begin spring cleaning {so|C|'So that' shows purpose} that bad luck can be swept away. Red decorations {are|A|Plural subject 'decorations'} hung on doors and windows because red {is|S|Singular subject 'red'} believed to bring good fortune.\n\nOn the eve, relatives gather at the home of the eldest member, {where|L|'Where' refers to a place} they share dishes such as yu sheng. Everyone tosses the ingredients high {while|C|Two actions at the same time} shouting good wishes. Children look forward to receiving ang pows {from|P|Receive something 'from' elders} their elders. Some families visit {each|R|'Each other' = one another} other's homes {throughout|P|'Throughout' = from start to end of the 15 days} the fifteen days of celebration."});
+
+EX.push({t:"School Fun Fair",d:"unless,whom,among,am,enough,herself",p:"Our school's annual fun fair {was|A|Singular subject 'fair' + past 'was'} held in the hall last Friday. It {had|A|Past perfect: planned before the event happened} been planned for months, so everything ran smoothly. {There|R|'There were' + plural noun} were more than twenty stalls selling food, toys and second-hand books.\n\nMy class sold curry puffs, {all|D|'All of which' = every one of them} of {which|L|'Of which' refers to the curry puffs} were gone within an hour. {Although|C|Contrast: rain, yet visitors still came} it rained heavily {in|P|'In the afternoon' = part of the day} the afternoon, hundreds of visitors still came. {Neither|D|'Neither ... nor' pairs two negatives} the principal {nor|C|Pairs with 'neither'} the teachers expected such a big crowd. The money raised will be donated {to|P|Donate something 'to' a charity} a children's charity."});
+
+EX.push({t:"Sea Turtles",d:"although,until,upon,himself,whose,per",p:"Sea turtles {have|A|Plural subject 'turtles' + present perfect} lived on Earth for over 100 million years. Female turtles come ashore {at|P|'At night' = at that time} night to lay their eggs {in|P|Eggs go 'in' holes} holes that they dig {with|P|Using their flippers: dig 'with'} their back flippers. {After|P|'After' + -ing: laying comes first, then covering} laying about a hundred eggs, the mother covers the nest and returns to the sea.\n\nThe baby turtles hatch about two months later and rush {towards|P|Movement 'towards' the sea} the sea. Sadly, {few|D|'Few' + plural verb: hardly any survive} survive to adulthood {because|C|Gives the reason: animals eat them} birds, crabs and large fish eat {them|R|Object pronoun for the baby turtles} before they grow big. Plastic bags {are|S|Plural subject 'bags'} also dangerous to them."});
+/* Exercises 11-20 */
+EX.push({t:"Hari Raya Open House",d:"while,until,via,be,whom,any",p:"Hari Raya Puasa is celebrated {by|P|Passive voice: the doer follows 'by'} Muslims {after|P|'After' a month of fasting = later in time} a month of fasting. On the first morning, families dress {in|P|Dress 'in' new clothes} their best traditional outfits and visit the mosque. Later, many of them hold open houses {so|C|'So that' shows purpose} that friends and neighbours of all races can visit.\n\nGuests {are|A|Passive: guests are served} served ketupat, rendang and {many|D|'Many' + plural noun: many kinds} kinds of cookies. Children receive green packets of money {from|P|Receive something 'from' the giver} the adults. Because the aunties {have|A|Plural subject 'aunties' + present perfect} been cooking for days, the food is always {more|X|'More delicious than' compares two things} delicious than anything bought from a shop. Visitors leave {with|P|Leave 'with' full stomachs} full stomachs and happy hearts."});
+
+EX.push({t:"The School Library",d:"until,beside,yourself,being,little,whose",p:"The school library {is|S|Singular subject 'library'} open from Monday {to|P|'From Monday to Friday' marks start and end} Friday. Pupils {may|M|Permission: they are allowed to borrow} borrow up to four books {at|P|'At a time' is a fixed phrase} a time, and they must return them {within|P|'Within' two weeks = before two weeks are over} two weeks. Those {who|L|Relative pronoun for people} return books late {are|A|Passive voice with plural 'those': are charged} charged a small fine.\n\nThe library also has a quiet reading corner {where|L|'Where' refers to a place} pupils can read {in|P|'In peace' is a fixed phrase} peace. Mrs Lim, the librarian, {has|A|Singular subject 'librarian' + present perfect} recommended many interesting books to us."});
+
+EX.push({t:"Learning to Swim",d:"although,concerning,ourselves,were,whose,myself",p:"Last year, I was {too|X|'Too afraid to' = so afraid that I could not} afraid to put my face {in|P|Face goes 'in' the water} the water. My father, {who|L|Relative pronoun for a person} used to be a lifeguard, signed me up {for|P|Sign up 'for' lessons} lessons at the community pool. {At|P|'At first' = in the beginning} first, I held the edge of the pool tightly {because|C|Gives the reason: I was scared} I was scared of sinking. Mr Rahim taught us to float {before|C|Order: floating first, kicking later} we learnt to kick.\n\nNow, I can swim twenty lengths {without|P|'Without' + -ing = not doing it} stopping. I have {been|A|Present perfect continuous: have been swimming} swimming every week {since|P|'Since' + a starting point: last April} last April, and I am proud of how far I have come."});
+
+EX.push({t:"Fireflies",d:"whose,although,except,having,itself,few",p:"Fireflies {are|S|Plural subject 'fireflies'} small beetles that glow in the dark. {Their|R|Possessive pronoun: the light belongs to fireflies} light comes from a chemical reaction inside their bodies. They flash {to|P|Infinitive of purpose: to attract mates} attract mates. This helps males and females find {each|R|'Each other' = one another} other.\n\nSadly, the number of fireflies {has|S|Singular subject 'number' takes 'has'} dropped in many cities. {Because|C|Gives the reason: bright lights stop them seeing signals} street lights are so bright, fireflies cannot see each other's signals. {Moreover|K|Adds another point: and also} chemicals in rivers kill their young. {Unless|C|'Unless' = if not: unless we protect their homes} we protect their homes, these glowing insects {will|M|Prediction about the future} soon disappear {from|P|Disappear 'from' our cities} our cities."});
+
+EX.push({t:"The Night Market",d:"plus,unless,did,himself,nobody,herself",p:"A pasar malam, {or|C|Gives another name for the same thing} night market, appears in many neighbourhoods once a week. Stalls selling snacks, clothes and toys {are|A|Plural subject 'stalls'} packed closely {along|P|'Along' the road = in a line beside it} the road. The air is filled {with|P|'Filled with' a smell} the smell of grilled satay.\n\n{Whenever|C|'Whenever' = every time we visit} we visit, my brother heads {for|P|'Head for' = go towards} the fried chicken stall, {while|C|Contrast: he chooses chicken, I choose tea} I choose a bubble tea. Food here is cheaper {than|X|Comparison: cheaper than in restaurants} in restaurants, {so|C|Result: cheap food, so the crowd is large} the crowd is always large. Some stalls stay open {until|P|'Until' midnight = up to that time} midnight."});
+
+EX.push({t:"Deepavali",d:"unless,whether,beside,am,whom,less",p:"Deepavali, also known as the Festival of Lights, {is|A|Passive: singular subject + 'is celebrated'} celebrated by Hindus {around|P|'Around the world' = in many places} the world. Little clay lamps called diyas are lit {to|P|Infinitive of purpose: to show good defeats evil} show that good always defeats evil. {Before|P|'Before' the festival = earlier} the festival, families clean their homes and decorate the entrances with colourful rangoli patterns.\n\nOn the big day, {everyone|R|Indefinite pronoun: all people} wears new clothes and visits {their|R|Possessive: the relatives belong to them} relatives. Sweets such as murukku and laddu {are|S|Plural subjects 'murukku and laddu'} shared {among|P|'Among' = between three or more people} neighbours and friends. {Although|C|Contrast: crowded, yet visitors still enjoy it} Little India is very crowded {with|P|'Crowded with' people} tourists, visitors still enjoy the glittering lights."});
+
+EX.push({t:"Mount Everest",d:"because,between,until,were,whose,ourselves",p:"Mount Everest is the tallest mountain {in|P|'In the world' goes with superlatives} the world. It stands {at|P|'At' a height: at 8,849 metres} 8,849 metres above sea level. {Although|C|Contrast: dangerous, yet thousands try} the climb is extremely dangerous, thousands of people have tried to reach {its|R|Possessive for the mountain: its summit} summit.\n\nClimbers must spend weeks getting used to the thin air, {otherwise|K|'Otherwise' = if not: they could fall ill} they could fall ill. Many climbers hire Sherpa guides, {whom|L|Object relative pronoun: they trust the guides} they trust completely. The climb is {neither|D|'Neither ... nor' pairs two negatives} cheap {nor|C|Pairs with 'neither'} easy. {If|C|Condition: if the weather turns bad} the weather turns bad, climbers {must|M|Obligation: they have to turn back} turn back at once."});
+
+EX.push({t:"Volcanoes",d:"although,beyond,be,whom,much,themselves",p:"A volcano is an opening in the Earth's surface {through|P|'Through which' = passing out via the opening} {which|L|'Through which': relative pronoun for a thing} hot melted rock, called magma, can escape. {When|C|'When' = at the time pressure builds} pressure builds up underground, the magma is forced upwards and bursts out {as|P|'As' lava = in the form of lava} lava, ash and gas.\n\nSome volcanoes erupt often. {Others|R|'Others' = the other volcanoes} remain quiet for hundreds of years. Scientists use special instruments {to|P|Infinitive of purpose: to measure tremors} measure small tremors, {so|C|Result: people can be warned} people living nearby can be warned {in|P|'In advance' is a fixed phrase} advance. The 1883 eruption of Krakatoa, {whose|L|'Whose' shows belonging: Krakatoa's explosion} explosion was heard thousands of kilometres away, killed many people. Ash clouds can block the sun {for|P|'For' + a period of time: for months} months."});
+
+EX.push({t:"A Good Night's Sleep",d:"although,versus,were,yourself,nothing,herself",p:"Doctors say that children {should|M|Advice: it is a good idea} sleep for at least nine hours every night. {Without|P|'Without' enough rest = lacking rest} enough rest, the body cannot repair {itself|R|Reflexive pronoun: the body repairs itself} properly. Tired pupils find it hard to concentrate {in|P|'In class' = during lessons} class, {and|C|Adds another effect} they are more likely to fall ill.\n\nExperts advise switching off all screens an hour {before|P|'Before' bedtime = earlier than} bedtime, {because|C|Gives the reason: blue light keeps the brain awake} the blue light keeps the brain awake. {Either|D|'Either ... or' offers a choice of two} reading a book {or|C|Pairs with 'either'} listening to soft music is a good way to relax. Going to bed at the same time {every|D|'Every' + singular noun: every night} night also helps."});
+
+EX.push({t:"Penguins",d:"because,regarding,were,ourselves,many,himself",p:"Penguins cannot fly, {but|C|Contrast: cannot fly, yet swim well} they are excellent swimmers. Their wings {have|A|Plural subject 'wings' + present perfect} changed into strong flippers {that|L|Relative pronoun for things} push them quickly through the water. Emperor penguins, {the|D|Superlative 'tallest' needs 'the'} tallest of all species, live in Antarctica, {where|L|'Where' refers to a place} temperatures can fall to minus sixty degrees.\n\n{While|C|Two things happen at the same time} the females search for food at sea, the males stay behind {to|P|Infinitive of purpose: to protect the eggs} protect the eggs. Each male balances an egg {on|P|'On' his feet} his feet {for|P|'For' + a period: for about two months} about two months, {without|P|'Without' + -ing: not eating} eating anything."});
+/* Exercises 21-30 */
+EX.push({t:"National Day Parade",d:"although,per,does,himself,anything,herself",p:"The National Day Parade {is|S|Singular subject 'Parade'} held every year on 9 August. Months {before|P|'Before' the big day = earlier} the big day, performers practise {for|P|'For' + a period: for hours} hours in the hot sun. Many of {them|R|Object pronoun after 'of': refers to the performers} are students {who|L|Relative pronoun for people} give up their weekends {to|P|Infinitive of purpose: to rehearse} rehearse.\n\nOn the day itself, thousands of people gather {at|P|'At' the stadium = at that place} the stadium. Fighter jets roar overhead, {while|C|Two things happen at the same time} fireworks light up the sky {above|P|'Above' = higher than: above Marina Bay} Marina Bay. The show reminds us {that|C|'That' introduces what it reminds us of} we are one nation."});
+
+EX.push({t:"The Wright Brothers",d:"although,until,whom,being,enough,ourselves",p:"Orville and Wilbur Wright {were|A|Plural subject: two brothers} bicycle makers {who|L|Relative pronoun for people} dreamed of flying. {After|P|'After' + -ing: studying comes first} studying how birds fly, they built a glider and tested it again and again. In 1903, their aircraft, {which|L|Relative pronoun for a thing} they called the Flyer, {was|A|Singular subject + past passive 'was powered'} powered {by|P|Passive voice: the doer follows 'by'} a small engine. It made the world's first successful powered flight {in|P|'In' North Carolina = inside a place} North Carolina. The flight lasted only twelve seconds, {yet|C|Contrast: very short, yet it changed history} it changed history forever.\n\nNeither brother {had|A|Past perfect: before 1903 they had never attended} ever attended college. {Despite|P|'Despite' + noun = in spite of} their limited schooling, they changed the world."});
+
+EX.push({t:"The Bicycle",d:"unless,until,whom,having,much,herself",p:"The bicycle {is|S|Singular subject 'bicycle'} one of the cheapest and healthiest ways to travel. It needs {no|D|'No' + noun = not any petrol} petrol, {which|L|Refers to the whole idea: needing no petrol} saves families a lot of money. Cyclists {are|A|Plural subject 'cyclists'} also fitter {than|X|Comparison: fitter than people who drive} people {who|L|Relative pronoun for people} drive everywhere.\n\n{However|K|Contrast linker: good, but also risky} cycling can be dangerous {if|C|Condition: if riders ignore the rules} riders ignore the rules. Cyclists {should|M|Advice: the right thing to do} wear helmets {and|C|Joins two actions} obey traffic signals."});
+
+EX.push({t:"The Moon",d:"unless,beyond,did,yourself,many,herself",p:"The Moon {is|S|Singular subject 'Moon'} about 384,000 kilometres {from|P|Distance 'from' Earth} Earth. It does not make light of its own, but we can see it {because|C|Gives the reason: it reflects sunlight} it reflects sunlight. {Although|C|Contrast: looks round, yet seems to change shape} the Moon looks round, its shape appears to change {over|P|'Over' the month = across that time} the month.\n\nIn 1969, Neil Armstrong became the first person {to|P|Infinitive after 'first person'} walk on its surface. Astronauts {have|A|Plural subject + present perfect} brought back rocks {which|L|Relative pronoun for things} scientists still study today. There is no air on the Moon, {so|C|Result: no air, so there is no sound} sound cannot travel {through|P|'Through' space = passing across it} space."});
+
+EX.push({t:"A Camping Trip",d:"unless,until,concerning,am,ourselves,much",p:"Our class went on a three-day camping trip {to|P|Travel 'to' a place} Pulau Ubin last month. We {were|A|Passive: we were divided} divided into groups of five, and each group {had|A|Past simple: had to pitch} to pitch {its|R|Possessive for 'group': its own tent} own tent. My group struggled {because|C|Gives the reason: the wind kept blowing the tent over} the wind kept blowing the tent over. {After|C|'After' = once we had managed to put it up} we finally managed to put it up, we collected firewood {for|P|'For' the campfire = the purpose} the campfire.\n\nThat night, we roasted marshmallows {while|C|Two things happen at the same time} our teacher told us ghost stories. I was so frightened {that|C|'So ... that' shows a result} I could not sleep. The next day, we hiked {along|P|'Along' the coast = following it} the coast."});
+
+EX.push({t:"The Rainforest",d:"although,except,be,himself,any,itself",p:"Rainforests {are|S|Plural subject 'rainforests'} found {near|P|'Near' the equator = close to it} the equator, {where|L|'Where' refers to a place} it is warm and wet all year. The tallest trees, {which|L|Relative pronoun for things} can grow over sixty metres, form a thick roof called the canopy. Little sunlight reaches the ground, {so|C|Result: little light, so the floor is dark} the forest floor is very dark.\n\nSadly, large areas of rainforest {have|A|Plural subject + present perfect passive} been cut down {to|P|Infinitive of purpose: to make room} make room for farms and roads. {Once|C|'Once' = after: once a tree is cut down} a tree is cut down, the animals that lived in it lose their homes. {Both|D|'Both' refers to two groups} plants and animals suffer. We can help {by|P|'By' + -ing: a way of helping} buying products that protect forests."});
+
+EX.push({t:"Healthy Eating",d:"although,whose,plus,being,several,herself",p:"A balanced diet keeps growing children {in|P|'In good health' is a fixed phrase} good health. It should include fruit, vegetables, rice or bread, and some protein {such|D|'Such as' introduces examples} as fish or beans. Eating {too|X|'Too much' = more than is good} much sugar can lead {to|P|'Lead to' problems} serious health problems.\n\nMany pupils skip breakfast {because|C|Gives the reason: they are in a hurry} they are in a hurry. Pupils {who|L|Relative pronoun for people} skip breakfast often feel tired. {Instead|K|'Instead' of sweet drinks = in place of} of sweet drinks, they should drink {plenty|D|'Plenty of' = a lot of} of water. {Between|P|'Between' meals = in the gap between them} meals, a piece of fruit is a healthier snack {than|X|Comparison: healthier than biscuits} a packet of biscuits."});
+
+EX.push({t:"The Hot Air Balloon",d:"unless,whose,whom,having,few,itself",p:"The first passengers {in|P|'In' a balloon = inside it} a hot air balloon were a sheep, a duck and a rooster. The balloon, {which|L|Relative pronoun for a thing} was built {by|P|Passive voice: the doer follows 'by'} the Montgolfier brothers, rose high above Paris in 1783. {Because|C|Gives the reason: the animals landed safely} the animals landed safely, the brothers decided that humans {could|M|Possibility in the past} fly too.\n\nHot air is lighter {than|X|Comparison: lighter than cool air} cool air, {so|C|Result: lighter air, so the balloon rises} the balloon floats upwards {when|C|'When' = at the time the air is heated} the air inside is heated. To come down, the pilot lets {some|D|'Some' + uncountable noun: some hot air} hot air escape {through|P|'Through' a vent = passing out via it} a vent."});
+
+EX.push({t:"Pet Cats",d:"unless,beyond,did,whom,every,itself",p:"Cats {have|A|Plural subject 'cats' + present perfect} been popular pets for thousands of years. Unlike dogs, {which|L|Relative pronoun for things, after a comma} need regular walks, cats are quite independent. They spend {most|D|'Most of the day' = the greater part} of the day sleeping, but they are alert hunters. {Although|C|Contrast: look gentle, yet are hunters} cats look gentle, their sharp claws and teeth {are|A|Plural subject 'claws and teeth'} designed {for|P|'Designed for' = made for a purpose} catching small animals. Cats can see {in|P|'In the dark' is a fixed phrase} the dark {because|C|Gives the reason: eyes reflect light} their eyes reflect even a tiny amount of light.\n\nIf you want to own a cat, you {must|M|Obligation: you need to give it care} give it fresh water, food and plenty of love. A cat {whose|L|'Whose' shows belonging: the cat's owner} owner looks after it well can live for up to twenty years."});
+
+EX.push({t:"The Chess Club",d:"although,versus,am,yourself,nothing,itself",p:"Chess is a game {that|L|Relative pronoun for things} needs patience and careful thinking. Each player begins {with|P|'Begins with' = starts having} sixteen pieces, and the aim is to trap the opponent's king. {Every|D|'Every' + singular noun: every piece} piece moves in its own way, {so|C|Result: different moves, so beginners need time} beginners need time to learn the rules.\n\nOur school chess club, {whose|L|'Whose' shows belonging: the club's members} members meet every Thursday, {has|A|Singular subject 'club' + present perfect} grown to thirty. {Neither|D|'Neither ... nor' pairs two negatives} the teachers {nor|C|Pairs with 'neither'} the pupils expected it to grow so fast. Many members {are|A|Plural subject 'members'} now better {than|X|Comparison: better than their parents} their parents at the game."});
+/* Exercises 31-40 */
+EX.push({t:"Thunderstorms",d:"although,whose,except,be,anything,herself",p:"Thunderstorms {are|S|Plural subject 'thunderstorms'} common in Singapore, especially in the afternoon. Lightning is a huge spark of electricity {that|L|Relative pronoun for things} jumps {between|P|'Between' two things: clouds, or cloud and ground} clouds or between a cloud and the ground. The air around it becomes very hot, {and|C|Joins two results} this makes a loud noise called thunder. We see lightning {before|C|Light is faster, so we see it first} we hear thunder {because|C|Gives the reason: light is faster than sound} light travels faster {than|X|Comparison: faster than sound} sound.\n\n{If|C|Condition: if you are outdoors during a storm} you are outdoors during a storm, you should never stand {under|P|'Under' a tall tree = beneath it} a tall tree. {Instead|K|'Instead' = in place of that} move quickly into a building."});
+
+EX.push({t:"The Postman",d:"unless,whose,regarding,being,enough,herself",p:"{Before|C|'Before' = earlier than emails being invented} emails were invented, people kept in touch by writing letters. A postman {who|L|Relative pronoun for a person} delivered them often walked many kilometres {each|D|'Each' + singular noun: each day} day, whether it was sunny or rainy. Letters {were|A|Past passive with plural 'letters'} sorted {by|P|'By hand' is a fixed phrase} hand, and one mistake {could|M|Possibility: it might send a letter astray} send a letter to the wrong address.\n\n{Although|C|Contrast: we use phones, yet people treasure letters} we now use phones and computers, many people still treasure handwritten letters {because|C|Gives the reason: they feel personal} they feel {more|X|'More personal than' compares two things} personal {than|X|Completes the comparison} messages on a screen."});
+
+EX.push({t:"The Lost Wallet",d:"unless,per,having,ourselves,nobody,itself",p:"On her way home, Aisyah found a black wallet {on|P|'On' the pavement = lying on its surface} the pavement. She had no idea {whose|L|'Whose' = belonging to which person} it was. {Instead|K|'Instead' of walking away = rather than} of walking away, she opened it {and|C|Joins two actions} found an identity card with a phone number.\n\n{Although|C|Contrast: late for dinner, yet she called} she was already late for dinner, she called the number. A man answered, and his voice shook {with|P|'With relief' = because of the feeling} relief. He thanked her {for|P|Thank someone 'for' doing something} being so honest and asked her to wait {until|C|'Until' = up to the time he arrived} he arrived. When he came, he offered her a reward, {but|C|Contrast: offered, yet she refused} she refused politely. Her mother, {who|L|Relative pronoun for a person} heard the story later, was very proud."});
+
+EX.push({t:"Orangutans",d:"although,via,did,himself,few,itself",p:"Orangutans are found only on the islands of Borneo and Sumatra. Their name comes {from|P|'Comes from' = has its origin in} Malay words that mean 'person of the forest'. They spend most of {their|R|Possessive pronoun for orangutans} lives in the trees, {where|L|'Where' refers to a place} they build a new nest each night. A mother orangutan looks after her baby {for|P|'For' + a period: for up to eight years} up to eight years, {which|L|Refers to the whole idea: a long time} is longer than any other animal apart from humans.\n\n{Because|C|Gives the reason: forests are being cleared} forests are being cleared for palm oil plantations, orangutans {have|A|Plural subject + present perfect} lost much {of|P|'Much of' their habitat} their habitat. {Unless|C|'Unless' = if we do not act quickly} we act quickly, they {may|M|Possibility: it could happen} disappear within our lifetime."});
+
+EX.push({t:"Saving Water",d:"although,concerning,am,whom,much,herself",p:"Singapore has {few|D|'Few' + plural noun: few natural lakes} natural lakes, so it must find ways to save every drop of water. {Therefore|K|Result linker: as a result} the country collects rainwater in large reservoirs and recycles used water {into|P|'Into' = changing to a new form} NEWater, {which|L|Relative pronoun for a thing, after a comma} is clean enough to drink.\n\nHouseholds {can|M|Ability: they are able to do their part} also do their part {by|P|'By' + -ing: a way of helping} turning off the tap {while|C|Two actions at the same time} brushing their teeth. {Neither|D|'Neither ... nor' pairs two negatives} a leaking pipe {nor|C|Pairs with 'neither'} a dripping tap should be ignored. Small leaks can waste thousands of litres {over|P|'Over' a year = across that period} a year."});
+
+EX.push({t:"The Night Safari",d:"although,except,be,whom,nothing,itself",p:"The Night Safari {is|S|Singular subject 'Safari'} the world's first nocturnal zoo. Visitors travel {around|P|'Around' the park = moving through it} the park on a tram, {which|L|Relative pronoun for a thing} lets them see animals {without|P|'Without' cages = with no cages} cages or bars. Soft lights are used {so|C|'So that' shows purpose} that the animals are not disturbed.\n\n{Because|C|Gives the reason: animals are active at night} most animals here are active at night, they are much more lively than {those|R|'Those' replaces 'the animals'} in a daytime zoo. Visitors {must|M|Obligation: it is a rule} not use flash photography. The walking trails {are|A|Plural subject 'trails'} lit {by|P|Passive voice: the doer follows 'by'} lamps that look like moonlight."});
+
+EX.push({t:"The Light Bulb",d:"unless,plus,being,yourself,anything,herself",p:"Thomas Edison {is|A|Singular subject + passive 'is credited'} often credited {with|P|Credit someone 'with' an invention} inventing the light bulb, {but|C|Contrast: credited, yet others came first} several inventors {had|A|Past perfect: they made bulbs earlier} already made similar bulbs {before|C|'Before' = earlier than Edison began} he began his experiments.\n\nEdison's bulbs were better {because|C|Gives the reason: they lasted longer} they lasted much longer. He tested more than a thousand materials {to|P|Infinitive of purpose: to find one that worked} find one that worked: a thin strand of carbonised bamboo, {which|L|Relative pronoun for a thing} glowed for over a thousand hours. {Without|P|'Without' his invention = if he had not invented it} his invention, our evenings {would|M|Imagined situation: would look different} look very different."});
+
+EX.push({t:"The Football Final",d:"unless,except,having,ourselves,enough,itself",p:"The inter-school football final {was|A|Singular subject 'final' + past 'was'} played on a rainy Saturday afternoon. Our team, {which|L|Relative pronoun for a group (thing)} had never won a trophy, felt nervous. {Although|C|Contrast: slippery pitch, yet great energy} the pitch was slippery, both teams played with great energy. {Neither|D|'Neither' + singular noun: neither side} side scored in the first half, {so|C|Result: no goals, so the crowd grew restless} the crowd grew restless.\n\nIn the second half, our striker, Daniel, {whose|L|'Whose' shows belonging: Daniel's speed} speed surprised everyone, dribbled {past|P|'Past' = moving beyond the defenders} three defenders and shot {into|P|'Into' the net = going inside} the net. {When|C|'When' = at the time the whistle blew} the final whistle blew, we had won {by|P|'By' one goal = the margin} one goal."});
+
+EX.push({t:"The Mangrove",d:"although,beyond,did,himself,nobody,itself",p:"Mangrove forests grow near muddy coasts, {where|L|'Where' refers to a place} salty seawater mixes with fresh water from rivers. The trees have special roots {that|L|Relative pronoun for things} stick out of the mud, helping them breathe {when|C|'When' = at the time the tide is high} the tide is high. These roots also protect the coast {from|P|Protect something 'from' danger} strong waves, {so|C|Result: protected coast, so villages are safer} villages near mangroves are safer during storms.\n\nMangroves are nurseries {for|P|'For' young fish = belonging to their needs} many young fish and crabs. {Without|P|'Without' them = if they did not exist} them, fishermen {would|M|Imagined situation: would catch fewer} catch far fewer fish. Sadly, {more|X|'More than half' compares with half} than half of the world's mangroves {have|A|Plural subject 'mangroves' + present perfect} disappeared in the last fifty years."});
+
+EX.push({t:"The School Concert",d:"unless,until,versus,am,whom,much",p:"Our school concert {was|A|Singular subject 'concert' + past 'was'} held in the hall last Friday. I had been practising my violin solo {for|P|'For' + a period: for weeks} weeks, yet my hands trembled {with|P|'Trembled with nerves' = because of nerves} nerves as I walked onto the stage. {Everyone|R|Indefinite pronoun: all people} in the hall fell silent. I took a deep breath, closed my eyes and began to play. {At|P|'At first' = in the beginning} first, my notes sounded shaky, {but|C|Contrast: shaky, yet soon smooth} soon the music flowed smoothly.\n\nWhen I finished, the audience clapped loudly. {Both|D|'Both ... and' pairs two people} my parents {and|C|Pairs with 'both'} my teacher hugged me {when|C|'When' = at the time I came offstage} I came offstage. I felt proud of {myself|R|Reflexive pronoun: I felt proud of myself}."});
+/* Exercises 41-50 */
+EX.push({t:"Airline Pilots",d:"unless,regarding,be,whom,nothing,itself",p:"Pilots {have|A|Plural subject 'pilots' takes 'have'} to complete {many|D|'Many' + plural noun: many hours} hours of training before they are allowed to fly passengers. {Before|C|'Before' = earlier than every flight} every flight, they check the weather, the fuel {and|C|Joins items in a list} the aircraft's instruments. {If|C|Condition: if anything looks unsafe} anything looks unsafe, they {must|M|Obligation: they have to report it} report it at once.\n\nDuring a flight, pilots communicate {with|P|Communicate 'with' someone} air traffic controllers, {who|L|Relative pronoun for people} guide planes safely {through|P|'Through' busy skies = passing across them} busy skies. {Although|C|Contrast: looks exciting, yet is demanding} flying looks exciting, it is demanding work."});
+
+EX.push({t:"Earthquakes",d:"unless,per,being,yourself,anything,itself",p:"An earthquake is a sudden shaking of the ground. It happens {when|C|'When' = at the time plates slip} huge slabs of rock under the surface, called plates, slip past {each|R|'Each other' = one another} other. The point {where|L|'Where' refers to a place} the rocks first move is called the focus.\n\nSingapore {does|A|'Does not' = do-support in a negative sentence} not suffer strong earthquakes {because|C|Gives the reason: it is far from the plate edges} it is far {from|P|Far 'from' the edges} the edges of the plates, {although|C|Contrast: far away, yet tremors are felt} we sometimes feel tremors from Sumatra. Buildings in earthquake zones {are|A|Plural subject 'buildings'} built {with|P|Built 'with' flexible frames = using them} flexible frames so they can sway without breaking. During a quake, people {should|M|Advice: the safe thing to do} drop to the ground, take cover under a sturdy table and hold on."});
+
+EX.push({t:"The Kampong",d:"unless,via,being,ourselves,enough,itself",p:"Fifty years ago, many Singaporeans lived in kampongs, {which|L|Relative pronoun for things, after a comma} were villages of wooden houses built {on|P|Built 'on' stilts = supported by them} stilts. {Everyone|R|Indefinite pronoun: all people} knew their neighbours, and doors were rarely locked. {If|C|Condition: if someone fell ill} someone fell ill, the neighbours {would|M|Past habit or result: they would bring help} bring food and medicine.\n\nChildren played {among|P|'Among' = surrounded by the coconut trees} the coconut trees and swam in the nearby stream {until|P|'Until' dusk = up to that time} dusk. Life was simple and happy. {Although|C|Contrast: gone, yet the spirit remains} the kampongs have disappeared, the spirit {of|P|'Spirit of' helping = the spirit that means helping} helping one another {has|A|Singular subject 'spirit' + present perfect} remained."});
+
+EX.push({t:"Robots in Hospitals",d:"although,concerning,being,himself,nobody,itself",p:"Hospitals around the world are using robots to help doctors and nurses. Some robots deliver meals and medicine {to|P|Deliver something 'to' someone} patients, {which|L|Refers to the whole idea: delivering things} saves the staff a great deal of time. {Others|R|'Others' = other robots} carry heavy equipment through long corridors {without|P|'Without' + -ing = not getting tired} getting tired. In operating rooms, surgeons guide robotic arms {whose|L|'Whose' shows belonging: the arms' movements} movements are {more|X|'More accurate than' compares two things} accurate {than|X|Completes the comparison} a human hand.\n\n{However|K|Contrast linker: helpful, but limited} robots {do|A|'Do not' = do-support with plural 'robots'} not replace human care. Patients still need the comfort {of|P|'Comfort of' a kind voice} a kind voice and a gentle touch."});
+
+EX.push({t:"Dolphins",d:"unless,except,having,whom,many,herself",p:"Dolphins {are|S|Plural subject 'dolphins'} mammals, {which|L|Refers to the whole idea: they are mammals} means that they breathe air, give birth to live babies and feed their young milk. They live in groups called pods, {where|L|'Where' refers to a place: the pod} members look after {each|R|'Each other' = one another} other. They communicate {by|P|'By' + -ing: the way they communicate} clicking and whistling, and every dolphin has {its|R|Possessive pronoun for 'dolphin'} own special whistle, {much|X|'Much like' = very similar to} like a name.\n\n{Although|C|Contrast: live in the sea, yet must breathe air} they spend all their lives in the sea, dolphins must come up {to|P|'Up to' the surface = as far as it} the surface to breathe. Dolphins can swim faster {than|X|Comparison: faster than boats} most fishing boats."});
+
+EX.push({t:"The Bakery",d:"unless,plus,whom,did,much,itself",p:"Every morning, Mr Lim wakes up {at|P|'At' a clock time: at three o'clock} three o'clock to bake bread for the neighbourhood. {Before|P|'Before' the sun rises = earlier} the sun rises, the shop is already filled {with|P|'Filled with' a smell} the smell of warm loaves. He has run the bakery {since|P|'Since' + a starting point: 1990} 1990, and he {has|A|Singular subject 'he' + present perfect} never missed a day.\n\n{Neither|D|'Neither ... nor' pairs two negatives} rain {nor|C|Pairs with 'neither'} haze stops the customers from queuing outside. They buy {either|D|'Either ... or' offers a choice of two} a loaf of wholemeal bread {or|C|Pairs with 'either'} a bag of soft buns. Mr Lim's bread is popular {because|C|Gives the reason: he uses no artificial colouring} he never uses artificial colouring."});
+
+EX.push({t:"Sports Day",d:"unless,except,am,yourself,nothing,itself",p:"Sports Day is the most exciting day of the school year. Pupils are divided {into|P|'Divided into' groups = split to form them} four houses, {each|D|'Each of which' = every one of them} of {which|L|'Of which' refers to the houses} has its own colour. The house {whose|L|'Whose' shows belonging: the house's pupils} pupils collect the most points wins the trophy.\n\nBefore the races begin, everyone warms up to prevent injuries. Ben, {who|L|Relative pronoun for a person} is the fastest runner in Primary 5, was chosen to run the last leg of the relay. {When|C|'When' = at the time he received the baton} he received the baton, our team was {behind|P|'Behind' = at the back of the others} the others. He sprinted {as|X|'As fast as he could' compares equal effort} fast as he could and crossed the line first. The relay was {more|X|'More exciting than' compares two things} exciting {than|X|Completes the comparison} any other race."});
+
+EX.push({t:"The Great Wall",d:"unless,beyond,be,ourselves,anything,itself",p:"The Great Wall of China is more than 20,000 kilometres long. It was built {to|P|Infinitive of purpose: to protect the country} protect the country {from|P|Protect something 'from' danger} invaders, and it took hundreds of years to complete. Millions of workers {were|A|Plural subject 'workers'} needed, {many|D|'Many of whom' = a large number of them} of whom never returned home.\n\n{Although|C|Contrast: looks continuous, yet has separate sections} the wall looks like one long line, it is actually made up {of|P|'Made up of' = formed from} many separate sections. Some sections {have|A|Plural subject 'sections' + present perfect} crumbled {over|P|'Over' the centuries = across that time} the centuries, {while|C|Contrast between two groups of sections} others have been carefully repaired. Today, tourists {can|M|Ability: they are able to climb} climb the wall and enjoy the view."});
+
+EX.push({t:"Fire Safety",d:"although,except,being,himself,enough,itself",p:"Every home should have a smoke alarm, {which|L|Relative pronoun for a thing, after a comma} gives an early warning when a fire starts. Families {should|M|Advice: planning is sensible} also plan an escape route and practise it regularly. {If|C|Condition: if the alarm sounds} the alarm sounds, leave the building at once and do not stop {to|P|Infinitive of purpose: to collect belongings} collect your belongings.\n\nNever use the lift {during|P|'During' a fire = at some time within it} a fire, {because|C|Gives the reason: it may stop between floors} it may stop between floors. {Instead|K|'Instead' = in place of the lift} use the stairs and stay low {beneath|P|'Beneath' the smoke = below it} the smoke, {where|L|'Where' refers to a place: low down} the air is cleaner. Once you are outside, call 995 and stay outside {until|C|'Until' = up to the time firefighters say it is safe} the firefighters say it is safe."});
+
+EX.push({t:"Astronauts",d:"unless,versus,having,whom,nobody,itself",p:"Astronauts {must|M|Obligation: they have to train for years} train for years {before|C|'Before' = earlier than being allowed to fly} they are allowed to travel into space. They practise in giant swimming pools, {where|L|'Where' refers to a place: the pool} floating in water feels a little like floating in space. {Since|C|'Since' = because there is no gravity} there is no gravity on the International Space Station, everything {has|S|Singular subject 'everything'} to be tied down, {or|C|'Or' = otherwise: it will drift away} it will drift away. Even sleeping bags {are|A|Plural subject 'bags'} attached to the wall!\n\n{Although|C|Contrast: life sounds fun, yet is hard} life in space sounds fun, it can be hard. {Without|P|'Without' regular exercise = if they did not exercise} regular exercise, astronauts' bones and muscles become weaker. To stay healthy, they exercise for about two hours {every|D|'Every' + singular noun: every day} day."});
+</script><script>
+/* P5 English Grammar Cloze - daily practice. Single-file app, no server: progress is saved only in this browser (localStorage). */
+(function(){
+'use strict';
+const KEY='p5_grammar_cloze_v1';
+const LET='ABCDEFGHJKLMNPQ'.split('');           // letters I and O are left out, like the real paper
+const MIN_SECS_1=30, MIN_SECS_2=10, RUSH_MS=3000; // anti-speeding settings
+const TAGS={P:'Preposition',C:'Conjunction',A:'Verb: tense / auxiliary',S:'Subject-verb agreement',R:'Pronoun',D:'Determiner / quantifier',L:'Relative pronoun',M:'Modal verb',X:'Comparison',K:'Linking word'};
+const TIPS={
+ P:['Learn fixed pairs: proud of, depend on, interested in.','Time words: at (clock), on (day), in (month/year), since / for.'],
+ C:['Ask: reason (because), contrast (although, but), condition (if, unless) or result (so)?','Pairs stay together: neither...nor, either...or, both...and.'],
+ A:['Look for the time clue: since, for, last year, now.','Passive voice = be + past participle.'],
+ S:['Find the real subject first and ignore words in between.','Singular: is / has / was. Plural: are / have / were.'],
+ R:['Who owns it? (their, its)  Who does it? (they)  Who receives it? (them)','Reflexive pronouns end in -self / -selves.'],
+ D:['Countable: few, many. Uncountable: little, much.','Every / each go with a singular noun.'],
+ L:['People: who / whom / whose. Things: which. Places: where.','Whose shows belonging.'],
+ M:['should = advice, must = strong rule, may = permission, would = imagined result.'],
+ X:['Comparison needs than. Superlative needs the.','Too = more than needed.'],
+ K:['however / therefore / moreover / otherwise / instead join two ideas.','Read the sentence before: does it agree or contrast?']
+};
+const $app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const fmt=n=>(Math.round(n*2)/2).toString();
+
+/* ---------- saved progress ---------- */
+function fresh(){return {v:1,pin:null,unlockAll:false,ex:{},tag:{},streak:{last:'',n:0},mist:[],secs:0};}
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(fresh(),s);}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function hashPin(p){let h=5381;const s='p5gc:'+p;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
+
+/* ---------- exercise data ---------- */
+const BL=/\{([^|{}]+)\|([A-Z])\|([^{}]*)\}/g;
+const SEG=[];
+function getSegs(i){
+  if(SEG[i])return SEG[i];
+  const p=EX[i].p,segs=[];let last=0,m,n=0;BL.lastIndex=0;
+  while((m=BL.exec(p))){ if(m.index>last)segs.push({t:p.slice(last,m.index)}); segs.push({b:n++,w:m[1].toLowerCase(),g:m[2],n:m[3]}); last=BL.lastIndex; }
+  if(last<p.length)segs.push({t:p.slice(last)});
+  let before='';
+  segs.forEach(s=>{ if(s.b===undefined){before+=s.t;} else { s.cap=/(^|[.!?]["”’]?\s*|\n\s*)$/.test(before); before+='X'; } });
+  return SEG[i]=segs;
+}
+const blanksOf=i=>getSegs(i).filter(s=>s.b!==undefined);
+const isDone=i=>!!(S.ex[i]&&S.ex[i].done);
+const isOpen=i=>i===0||isDone(i)||isDone(i-1)||S.unlockAll||!!(S.ex[i]&&S.ex[i].run);
+const nextIdx=()=>{for(let i=0;i<EX.length;i++)if(!isDone(i))return i;return -1;};
+
+/* ---------- state ---------- */
+let view='home', cur=null, parentOn=false, redo=null, toastMsg='', modal=null, tickTimer=null, saveTick=0;
+
+function reshuffleBank(){
+  const used=new Set(cur.run.placed.filter(Boolean));
+  const words=shuffle(blanksOf(cur.i).map(b=>b.w).concat(cur.run.decoys).filter(w=>!used.has(w)));
+  cur.bank=words; cur.letter={}; words.forEach((w,k)=>cur.letter[w]=LET[k]);
+}
+function freeLetter(){const u=new Set(Object.values(cur.letter));return LET.find(l=>!u.has(l))||'?';}
+
+function openEx(i,replay){
+  let rec=S.ex[i]||(S.ex[i]={done:false,best:0,tries:0,run:null,final:null});
+  const n=blanksOf(i).length;
+  if(replay||!rec.run){
+    rec.run={placed:Array(n).fill(null),locked:Array(n).fill(false),first:Array(n).fill(false),miss:[],fail:[],attempt:1,marks:0,secs:0,
+      decoys:shuffle(EX[i].d.split(',')).slice(0,5),rushed:[],replay:!!rec.done};
+  }
+  cur={i,n,run:rec.run,bank:[],letter:{},active:null,selWord:null,last:Date.now(),msg:''};
+  reshuffleBank(); view='ex'; modal=null; save(); render(); startTimer();
+}
+
+/* ---------- timer + leaving the page ---------- */
+function startTimer(){
+  clearInterval(tickTimer);
+  tickTimer=setInterval(()=>{
+    if(view!=='ex'||!cur||document.hidden)return;
+    cur.run.secs++; S.secs++; saveTick++; if(saveTick%5===0)save();
+    updateSubmit();
+  },1000);
+}
+function away(){
+  if(view==='ex'&&cur&&!cur.away){cur.away=true;save();}
+  if(view==='redo'&&redo&&!redo.away){redo.away=true;}
+}
+function back(){
+  if(view==='ex'&&cur&&cur.away){cur.away=false;reshuffleBank();cur.last=Date.now();cur.selWord=null;cur.active=null;render();toast('Welcome back! The words have been shuffled again.');}
+  if(view==='redo'&&redo&&redo.away){redo.away=false;if(redo.cur&&!redo.cur.done){redo.cur.opts=shuffle(redo.cur.opts);render();toast('Welcome back! The options have been shuffled again.');}}
+}
+document.addEventListener('visibilitychange',()=>document.hidden?away():back());
+window.addEventListener('pagehide',()=>{save();});
+window.addEventListener('blur',away);
+window.addEventListener('focus',back);
+document.addEventListener('contextmenu',e=>{if(view==='ex'||view==='redo')e.preventDefault();});
+['copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(view==='ex'||view==='redo')e.preventDefault();}));
+
+function toast(m){toastMsg=m;const t=document.getElementById('toast');if(t){t.textContent=m;t.className='toast show';setTimeout(()=>{const x=document.getElementById('toast');if(x)x.className='toast';},3500);}}
+
+/* ---------- placing words ---------- */
+function place(b,w){
+  const r=cur.run,now=Date.now();
+  r.placed[b]=w; cur.bank=cur.bank.filter(x=>x!==w);
+  const ix=r.rushed.indexOf(b); if(ix>=0)r.rushed.splice(ix,1);
+  if(now-cur.last<RUSH_MS)r.rushed.push(b);
+  cur.last=now; cur.selWord=null; cur.active=null; save();
+}
+function unplace(b){
+  const r=cur.run,w=r.placed[b]; if(!w)return;
+  r.placed[b]=null; const k=Math.floor(Math.random()*(cur.bank.length+1)); cur.bank.splice(k,0,w);
+  cur.letter[w]=cur.letter[w]||freeLetter();
+  const ix=r.rushed.indexOf(b); if(ix>=0)r.rushed.splice(ix,1);
+  cur.last=Date.now(); save();
+}
+function secsNeeded(){return cur.run.attempt===1?MIN_SECS_1:MIN_SECS_2;}
+function canSubmit(){
+  const r=cur.run; const empty=r.placed.some((p,b)=>!p&&!r.locked[b]);
+  return !empty && r.secs>=secsNeeded();
+}
+function updateSubmit(){
+  const btn=document.getElementById('submit'),st=document.getElementById('subnote');if(!btn||!cur)return;
+  const r=cur.run,empty=r.placed.filter((p,b)=>!p&&!r.locked[b]).length,wait=Math.max(0,secsNeeded()-r.secs);
+  btn.disabled=!(empty===0&&wait===0);
+  st.textContent=empty?`${empty} blank${empty>1?'s':''} still empty`:(wait?`Read the passage again. You can check in ${wait}s`:'Ready to check');
+  const tm=document.getElementById('clock');if(tm)tm.textContent=Math.floor(r.secs/60)+':'+String(r.secs%60).padStart(2,'0');
+}
+
+/* ---------- submit: speed check-in, then grade ---------- */
+function trySubmit(){
+  if(!canSubmit())return;
+  const r=cur.run, rush=r.rushed.filter(b=>r.placed[b]&&!r.locked[b]);
+  if(rush.length){
+    const segs=blanksOf(cur.i);
+    modal={type:'checkin',items:rush.map(b=>{
+      const g=segs[b].g; const others=shuffle(Object.keys(TAGS).filter(k=>k!==g)).slice(0,3);
+      return {b,word:r.placed[b],g,opts:shuffle([g].concat(others)),pick:null};})};
+    render(); return;
+  }
+  grade();
+}
+function finishCheckin(){
+  const r=cur.run; let wrong=0;
+  modal.items.forEach(it=>{ const ix=r.rushed.indexOf(it.b); if(ix>=0)r.rushed.splice(ix,1); if(it.pick!==it.g){wrong++;unplace(it.b);} });
+  modal=null; save();
+  if(wrong){cur.msg=`You went too fast on ${wrong} blank${wrong>1?'s':''}, so ${wrong>1?'they were':'it was'} cleared. Read the whole sentence and think about the grammar point before choosing again.`;render();}
+  else grade();
+}
+function grade(){
+  const r=cur.run,segs=blanksOf(cur.i); let good=0,bad=0;
+  for(let b=0;b<cur.n;b++){
+    if(r.locked[b])continue;
+    const ok=r.placed[b]===segs[b].w;
+    if(r.attempt===1){
+      if(ok){r.locked[b]=true;r.first[b]=true;r.marks+=1;good++;}
+      else{r.miss.push(b);bad++;}
+    }else{
+      r.locked[b]=true;
+      if(ok){r.marks+=0.5;good++;}else{r.fail.push(b);bad++;}
+    }
+  }
+  r.rushed=[];
+  if(r.attempt===1&&bad>0){
+    r.miss.forEach(b=>{r.placed[b]=null;});
+    r.attempt=2; reshuffleBank(); cur.last=Date.now(); cur.selWord=null; cur.active=null;
+    cur.msg=`${good} of ${cur.n} correct on the first try. The wrong blanks were cleared. Try again: you can earn half a mark for each one.`;
+    save(); render(); return;
+  }
+  finish();
+}
+function finish(){
+  const r=cur.run,rec=S.ex[cur.i],segs=blanksOf(cur.i);
+  rec.done=true; rec.tries++; rec.best=Math.max(rec.best,r.marks);
+  rec.final={placed:r.placed.slice(),first:r.first.slice(),fail:r.fail.slice(),miss:r.miss.slice(),marks:r.marks,secs:r.secs};
+  if(!r.replay){
+    segs.forEach((s,b)=>{const t=S.tag[s.g]||(S.tag[s.g]={ok:0,tot:0});t.tot++;if(r.first[b])t.ok++;
+      if(!r.first[b]&&!S.mist.some(m=>m.e===cur.i&&m.b===b))S.mist.push({e:cur.i,b,ok:0});});
+  }
+  const t=today();
+  if(S.streak.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.streak.n=(S.streak.last===y.toLocaleDateString('en-CA'))?S.streak.n+1:1;S.streak.last=t;}
+  rec.run=null; save(); view='done'; render();
+}
+
+/* ---------- mistake redo ---------- */
+function startRedo(){
+  if(!S.mist.length){toast('No mistakes to redo yet.');return;}
+  redo={items:shuffle(S.mist).slice(0,10),k:0,cur:null,good:0};
+  buildRedo(); view='redo'; render();
+}
+function sentenceFor(e,b){
+  const segs=getSegs(e); let txt='';
+  segs.forEach(s=>{ if(s.b===undefined)txt+=s.t; else if(s.b===b)txt+='⟦B⟧'; else txt+=s.cap?cap(s.w):s.w; });
+  const at=txt.indexOf('⟦B⟧'); let a=at,z=at;
+  while(a>0&&!/[.!?]\s|\n/.test(txt.slice(a-2,a)))a--;
+  const m=/[.!?](\s|$)|\n/.exec(txt.slice(at)); z=m?at+m.index+1:txt.length;
+  return txt.slice(a,z).trim().replace('⟦B⟧','_______');
+}
+function buildRedo(){
+  const it=redo.items[redo.k]; if(!it){redo.cur=null;return;}
+  const s=blanksOf(it.e)[it.b], decoys=shuffle(EX[it.e].d.split(',')).slice(0,3);
+  redo.cur={it,sent:sentenceFor(it.e,it.b),ans:s.w,g:s.g,opts:shuffle([s.w].concat(decoys)),pick:null,done:false,ok:false};
+}
+function redoPick(w){
+  const c=redo.cur; if(c.done)return; c.pick=w; c.done=true; c.ok=(w===c.ans);
+  const m=S.mist.find(x=>x.e===c.it.e&&x.b===c.it.b);
+  if(m){ if(c.ok){m.ok++;redo.good++;if(m.ok>=2)S.mist=S.mist.filter(x=>x!==m);} else m.ok=0; }
+  save(); render();
+}
+
+/* ---------- parent PIN ---------- */
+function askPin(){ modal={type:'pin',mode:S.pin?'enter':'set',err:''}; render(); }
+
+/* ---------- views ---------- */
+function totals(){
+  let marks=0,done=0; for(let i=0;i<EX.length;i++){const r=S.ex[i];if(r&&r.done){done++;marks+=r.best;}}
+  return {marks,done};
+}
+function header(){
+  const t=totals();
+  return `<header><div class="brand"><b>P5 English</b><span>Grammar Cloze · Daily Practice</span></div>
+  <div class="chips"><span class="chip2">&#11088; ${fmt(t.marks)} marks</span><span class="chip2">&#128293; ${S.streak.n} day streak</span><span class="chip2">&#9989; ${t.done}/${EX.length} done</span></div></header>`;
+}
+function nav(){
+  const items=[['home','Exercises'],['weak','Weak points'],['redo0','Redo mistakes ('+S.mist.length+')'],['score','Scoreboard'],['parent','Parent']];
+  return `<nav>${items.map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${(view===k||(k==='redo0'&&view==='redo'))?'on':''}">${l}</button>`).join('')}</nav>`;
+}
+function homeV(){
+  const nx=nextIdx();
+  let h=`<section class="card"><h2>Today&rsquo;s practice</h2><ul class="pts">
+   <li>Do <b>one</b> new exercise (10 blanks), then a short <b>mistake redo</b> round.</li>
+   <li>Read every sentence. Quick answers are flagged and you will be asked to explain them.</li>
+   <li>Words are shuffled each time you open an exercise or leave and return.</li></ul>
+   ${nx>=0?`<button class="btn big" data-a="open" data-i="${nx}">${S.ex[nx]&&S.ex[nx].run?'Continue':'Start'} Exercise ${nx+1}: ${esc(EX[nx].t)}</button>`:'<p><b>All 50 exercises finished!</b> Replay any exercise below.</p>'}
+  </section><section class="card"><h2>All exercises</h2><div class="grid">`;
+  EX.forEach((e,i)=>{
+    const r=S.ex[i],open=isOpen(i);
+    const st=r&&r.done?`<small class="g">${fmt(r.best)}/10</small>`:(r&&r.run?'<small class="o">in progress</small>':(open?'<small>open</small>':'<small>&#128274; locked</small>'));
+    h+=`<button class="tile ${r&&r.done?'done':''} ${open?'':'lock'}" data-a="${r&&r.done?'replay':'open'}" data-i="${i}" ${open?'':'disabled'}><b>${i+1}</b><span>${esc(e.t)}</span>${st}</button>`;
+  });
+  return h+'</div></section>';
+}
+function exV(){
+  const r=cur.run,segs=getSegs(cur.i);
+  const bank=cur.bank.map(w=>`<button class="word ${cur.selWord===w?'sel':''}" data-a="word" data-w="${esc(w)}"><i>${cur.letter[w]}</i>${esc(w)}</button>`).join('');
+  let p='';
+  segs.forEach(s=>{
+    if(s.b===undefined){p+=esc(s.t).replace(/\n\n/g,'<br>').replace(/\n/g,'<br>');return;}
+    const w=r.placed[s.b],cls=['blank'];
+    if(r.locked[s.b]&&w===s.w)cls.push('ok'); else if(r.locked[s.b])cls.push('bad');
+    if(cur.active===s.b)cls.push('act'); if(r.rushed.includes(s.b))cls.push('rush');
+    if(!w&&r.attempt===2&&r.miss.includes(s.b))cls.push('retry');
+    p+=`<button class="${cls.join(' ')}" data-a="blank" data-b="${s.b}"><sup>${s.b+1}</sup>${w?esc(s.cap?cap(w):w):'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}</button>`;
+  });
+  let hints='';
+  if(r.attempt===2&&r.miss.length){hints='<ul class="pts">'+r.miss.filter(b=>!r.locked[b]).map(b=>`<li>Blank ${b+1}: think about <b>${TAGS[segs.filter(x=>x.b!==undefined)[b].g]}</b></li>`).join('')+'</ul>';}
+  return `<section class="card exh"><div class="row"><button class="link" data-a="nav" data-v="home">&larr; Back</button><h2>Exercise ${cur.i+1}: ${esc(EX[cur.i].t)}</h2><span class="clock" id="clock">0:00</span></div>
+  <ul class="pts small"><li>There are <b>10 blanks</b>, numbered 1 to 10. Choose the most suitable word for each blank.</li>
+  <li>Tap a word, then tap a blank (or tap a blank, then a word). Tap a filled blank to take its word back.</li>
+  <li>Letters I and O are left out. <b>Each word can be used only once.</b> Some words are not needed. (10 marks)</li>
+  <li>Attempt <b>${r.attempt}</b> of 2 &middot; ${r.attempt===1?'1 mark per blank':'half a mark per blank'}</li></ul></section>
+  ${cur.msg?`<div class="msg">${esc(cur.msg)}</div>`:''}
+  <section class="card bankcard"><div class="bank">${bank||'<i class="mute">All words used</i>'}</div></section>
+  <section class="card passage noselect">${p}</section>
+  ${hints?`<section class="card"><h3>Check again</h3>${hints}</section>`:''}
+  <div class="actions"><button class="btn big" id="submit" data-a="submit" disabled>Check my answers</button><span id="subnote" class="mute"></span></div>`;
+}
+function doneV(){
+  const rec=S.ex[cur.i],f=rec.final,segs=blanksOf(cur.i);
+  const rows=segs.map((s,b)=>{
+    let st,cls;
+    if(f.first[b]){st='Correct on first try';cls='g';}
+    else if(f.fail.includes(b)){st='Not correct';cls='r';}
+    else{st='Correct on second try (half mark)';cls='o';}
+    let extra='';
+    if(f.fail.includes(b))extra+=` Your word: <b>${esc(f.placed[b]||'-')}</b>.`;
+    if(parentOn)extra+=` <span class="ans">Answer: <b>${esc(s.w)}</b>. ${esc(s.n)}.</span>`;
+    else if(!f.first[b])extra+=` Revise: ${TAGS[s.g]}.`;
+    return `<li class="${cls}"><b>${b+1}.</b> ${st}.${extra}</li>`;
+  }).join('');
+  const nx=nextIdx();
+  return `<section class="card"><h2>Exercise ${cur.i+1} finished: ${fmt(f.marks)} / 10</h2>
+   <p class="mute">Time: ${Math.floor(f.secs/60)} min ${f.secs%60} s ${S.ex[cur.i].tries>1?'&middot; best score kept: '+fmt(rec.best):''}</p>
+   <ul class="res">${rows}</ul>
+   ${parentOn?'':'<p class="mute">Answers and explanations are locked. Ask a parent to unlock them in the Parent tab. Wrong blanks are added to Redo mistakes.</p>'}
+   <div class="actions"><button class="btn" data-a="nav" data-v="home">Home</button>
+   <button class="btn" data-a="nav" data-v="redo0">Redo mistakes (${S.mist.length})</button>
+   ${nx>=0?`<button class="btn big" data-a="open" data-i="${nx}">Next: Exercise ${nx+1}</button>`:''}</div></section>`;
+}
+function weakV(){
+  const rows=Object.keys(TAGS).map(k=>{const t=S.tag[k]||{ok:0,tot:0};return {k,ok:t.ok,tot:t.tot,pct:t.tot?Math.round(100*t.ok/t.tot):null};});
+  const have=rows.filter(r=>r.tot>=3).sort((a,b)=>a.pct-b.pct);
+  let h='<section class="card"><h2>Weak points</h2><p class="mute">First-try accuracy for each grammar point. Needs at least 3 blanks to show a tip.</p><div class="bars">';
+  rows.forEach(r=>{h+=`<div class="bar"><span>${TAGS[r.k]}</span><div class="track"><div class="fill ${r.pct===null?'':(r.pct<60?'r':(r.pct<80?'o':'g'))}" style="width:${r.pct||0}%"></div></div><em>${r.pct===null?'-':r.pct+'%'}</em></div>`;});
+  h+='</div></section>';
+  if(have.length){h+='<section class="card"><h3>Work on these first</h3>'+have.slice(0,3).map(r=>`<div class="tip"><b>${TAGS[r.k]}</b> (${r.pct}%)<ul class="pts">${TIPS[r.k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+'</section>';}
+  h+=`<div class="actions"><button class="btn big" data-a="nav" data-v="redo0">Redo mistakes (${S.mist.length})</button></div>`;
+  return h;
+}
+function redoV(){
+  if(!redo)return '';
+  const c=redo.cur;
+  if(!c)return `<section class="card"><h2>Redo finished</h2><p>You got <b>${redo.good}</b> of ${redo.items.length} right. Each mistake needs <b>2 correct answers in a row</b> to leave the list.</p><p class="mute">Mistakes left: ${S.mist.length}</p><div class="actions"><button class="btn" data-a="nav" data-v="home">Home</button>${S.mist.length?'<button class="btn big" data-a="nav" data-v="redo0">Another round</button>':''}</div></section>`;
+  return `<section class="card"><h2>Redo mistakes <small class="mute">${redo.k+1} of ${redo.items.length}</small></h2>
+   <p class="sent noselect">${esc(c.sent)}</p>
+   <div class="opts">${c.opts.map(w=>`<button class="word ${c.done?(w===c.ans?(c.pick===w?'ok':'show'):(c.pick===w?'bad':'')):''}" ${c.done?'disabled':''} data-a="rpick" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+   ${c.done?`<div class="msg ${c.ok?'good':''}">${c.ok?'Correct!':'Not quite. Think about: '+TAGS[c.g]+'.'}${(!c.ok&&parentOn)?' Answer: '+esc(c.ans)+'.':''}</div><div class="actions"><button class="btn big" data-a="rnext">${redo.k+1<redo.items.length?'Next':'Finish'}</button></div>`:''}</section>`;
+}
+function scoreV(){
+  const t=totals(); let first=0,tot=0; Object.values(S.tag).forEach(x=>{first+=x.ok;tot+=x.tot;});
+  let rows='';EX.forEach((e,i)=>{const r=S.ex[i];if(r&&r.done)rows+=`<tr><td>${i+1}</td><td>${esc(e.t)}</td><td>${fmt(r.best)}/10</td><td>${r.tries}</td></tr>`;});
+  return `<section class="card"><h2>Scoreboard</h2><ul class="pts">
+  <li>Total marks (best per exercise): <b>${fmt(t.marks)}</b> / ${EX.length*10}</li>
+  <li>Exercises finished: <b>${t.done}</b> / ${EX.length}</li>
+  <li>Current streak: <b>${S.streak.n}</b> day(s)</li>
+  <li>First-try accuracy: <b>${tot?Math.round(100*first/tot)+'%':'-'}</b></li>
+  <li>Time practised: <b>${Math.floor(S.secs/60)}</b> min</li>
+  <li>Mistakes waiting for redo: <b>${S.mist.length}</b></li></ul></section>
+  <section class="card"><h3>Finished exercises</h3>${rows?`<table><tr><th>#</th><th>Topic</th><th>Best</th><th>Tries</th></tr>${rows}</table>`:'<p class="mute">Nothing finished yet.</p>'}</section>`;
+}
+function parentV(){
+  if(!parentOn)return `<section class="card"><h2>Parent area</h2><p>Enter the parent PIN to unlock answers, explanations and settings.</p><div class="actions"><button class="btn big" data-a="pin">${S.pin?'Enter PIN':'Set a PIN'}</button></div></section>`;
+  return `<section class="card"><h2>Parent area (unlocked)</h2><ul class="pts">
+   <li>Answers and explanations now show on the results page.</li>
+   <li><label><input type="checkbox" data-a="unlockall" ${S.unlockAll?'checked':''}> Unlock all 50 exercises (otherwise one at a time)</label></li></ul>
+   <div class="actions"><button class="btn" data-a="plock">Lock again</button><button class="btn" data-a="pchange">Change PIN</button></div></section>
+   <section class="card"><h3>Backup and reset</h3><ul class="pts"><li>Progress lives only in this browser. Export a backup now and then.</li><li>Import restores a backup file on this or another device.</li></ul>
+   <div class="actions"><button class="btn" data-a="export">Export progress</button><label class="btn">Import progress<input type="file" id="imp" accept="application/json" hidden></label><button class="btn danger" data-a="reset">Reset all progress</button></div></section>
+   ${S.ex&&Object.keys(S.ex).some(k=>S.ex[k].done)?'<section class="card"><h3>Answers for finished exercises</h3><p class="mute">Open an exercise from Exercises and tap Replay to see it, or finish an exercise to see its answer page while unlocked.</p></section>':''}`;
+}
+function modalV(){
+  if(!modal)return '';
+  if(modal.type==='checkin'){
+    return `<div class="ov"><div class="dlg"><h3>You went quickly</h3><p>Prove you read it. What grammar point does each of these blanks test?</p>
+    ${modal.items.map((it,k)=>`<div class="ci"><b>Blank ${it.b+1}</b> (you chose &ldquo;${esc(it.word)}&rdquo;)<div class="opts">${it.opts.map(o=>`<button class="pick ${it.pick===o?'on':''}" data-a="cipick" data-k="${k}" data-o="${o}">${TAGS[o]}</button>`).join('')}</div></div>`).join('')}
+    <div class="actions"><button class="btn big" data-a="cidone" ${modal.items.every(i=>i.pick)?'':'disabled'}>Continue</button></div></div></div>`;
+  }
+  if(modal.type==='pin'){
+    const set=modal.mode!=='enter';
+    return `<div class="ov"><div class="dlg"><h3>${set?'Set a parent PIN':'Parent PIN'}</h3>
+    <input id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="${set?'New PIN (4-8 digits)':'PIN'}" autocomplete="off">
+    ${set?'<input id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Repeat PIN" autocomplete="off">':''}
+    <p class="err">${esc(modal.err||'')}</p><div class="actions"><button class="btn" data-a="pcancel">Cancel</button><button class="btn big" data-a="pok">OK</button></div></div></div>`;
+  }
+  if(modal.type==='confirm'){
+    return `<div class="ov"><div class="dlg"><h3>${esc(modal.title)}</h3><p>${esc(modal.text)}</p><div class="actions"><button class="btn" data-a="pcancel">Cancel</button><button class="btn danger" data-a="${modal.yes}">Yes, do it</button></div></div></div>`;
+  }
+  return '';
+}
+function render(){
+  let body='';
+  if(view==='home')body=homeV(); else if(view==='ex')body=exV(); else if(view==='done')body=doneV();
+  else if(view==='weak')body=weakV(); else if(view==='redo')body=redoV(); else if(view==='score')body=scoreV(); else if(view==='parent')body=parentV();
+  $app.innerHTML=header()+((view==='ex')?'':nav())+`<main>${body}</main>${modalV()}<div id="toast" class="toast"></div>`;
+  if(view==='ex')updateSubmit();
+  const imp=document.getElementById('imp'); if(imp)imp.onchange=importFile;
+  const p1=document.getElementById('pin1'); if(p1)p1.focus();
+  window.scrollTo(0,0);
+}
+/* keep scroll when only the exercise changes */
+function rerenderKeepScroll(){const y=window.scrollY;render();window.scrollTo(0,y);}
+
+/* ---------- events ---------- */
+$app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]'); if(!t||t.disabled)return;
+  const a=t.dataset.a,d=t.dataset;
+  switch(a){
+   case 'nav': {const v=d.v; if(v==='redo0'){startRedo();return;} view=v; modal=null; render(); break;}
+   case 'open': if(!isOpen(+d.i))return; openEx(+d.i,false); break;
+   case 'replay': openEx(+d.i,true); break;
+   case 'word': {if(cur.selWord===d.w){cur.selWord=null;}
+       else if(cur.active!==null){place(cur.active,d.w);} else cur.selWord=d.w; rerenderKeepScroll(); break;}
+   case 'blank': {const b=+d.b,r=cur.run; if(r.locked[b])return;
+       if(r.placed[b]){unplace(b);}
+       else if(cur.selWord){place(b,cur.selWord);}
+       else cur.active=(cur.active===b)?null:b;
+       rerenderKeepScroll(); break;}
+   case 'submit': trySubmit(); break;
+   case 'cipick': modal.items[+d.k].pick=d.o; rerenderKeepScroll(); break;
+   case 'cidone': finishCheckin(); break;
+   case 'rpick': redoPick(d.w); break;
+   case 'rnext': redo.k++; buildRedo(); render(); break;
+   case 'pin': askPin(); break;
+   case 'pchange': modal={type:'pin',mode:'set',err:''}; render(); break;
+   case 'plock': parentOn=false; render(); break;
+   case 'pcancel': modal=null; render(); break;
+   case 'pok': pinOk(); break;
+   case 'unlockall': S.unlockAll=t.checked; save(); break;
+   case 'export': exportFile(); break;
+   case 'reset': modal={type:'confirm',title:'Reset all progress?',text:'This deletes every score, streak and mistake. It cannot be undone. Export a backup first if unsure.',yes:'reset2'}; render(); break;
+   case 'reset2': S=fresh(); save(); modal=null; cur=null; redo=null; parentOn=false; view='home'; render(); break;
+  }
+});
+function pinOk(){
+  const p1=(document.getElementById('pin1')||{}).value||'',p2e=document.getElementById('pin2'),p2=p2e?p2e.value:null;
+  if(modal.mode==='enter'){
+    if(hashPin(p1)===S.pin){parentOn=true;modal=null;view=(view==='ex'?'ex':'parent');render();}
+    else{modal.err='Wrong PIN.';render();}
+  }else{
+    if(!/^\d{4,8}$/.test(p1)){modal.err='Use 4 to 8 digits.';render();return;}
+    if(p1!==p2){modal.err='The two PINs do not match.';render();return;}
+    S.pin=hashPin(p1);save();parentOn=true;modal=null;view='parent';render();
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&modal&&modal.type==='pin')pinOk();});
+function exportFile(){
+  const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='p5_grammar_cloze_progress_'+today()+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function importFile(ev){
+  const f=ev.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||o.v!==1)throw 0;S=Object.assign(fresh(),o);save();parentOn=false;view='home';render();toast('Progress restored.');}catch(e){toast('That file is not a valid backup.');}};
+  rd.readAsText(f);
+}
+render();
+})();
+</script></body></html>
