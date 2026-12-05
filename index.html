@@ -857,7 +857,7 @@ async function printDoc(id,f,t,mode){
  window.scrollTo(0,0)}
 
 /* ====================== start-up and timers ====================== */
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>route());
 window.addEventListener('pageshow',e=>{if(e.persisted&&view==='home')render()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){syncNow(false);return}
@@ -871,5 +871,6 @@ if(!location.hash||/^#\/app\//.test(location.hash)){/* nothing to do: route() de
 if(CLOUD&&sess){try{checkAccount()}catch(e){}}
 route();
 </script>
+<script src="online.js?v=1"></script>
 </body>
 </html>

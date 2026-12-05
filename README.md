@@ -278,3 +278,21 @@
   - a real iPhone, iPad or Safari
   - a real printer
   - every question's correctness: the content comes from your app files as they are
+
+## 11. Answer papers online (added 5 Dec 2026)
+
+| File | What it is for | Where it goes |
+|---|---|---|
+| `index.html` | Same hub, plus 2 small changes that load the add-on | GitHub, top level |
+| `online.js` | The online answering screen | GitHub, top level |
+| `P5_online_pack_1.json` to `_3.json` | Questions and answers for the 56 papers | NOT GitHub. Add inside the hub |
+
+- Needs `supabase_papers.sql` to have been run (safe to run again)
+- Add packs: hub > Answer papers online > Add pack files
+- Other devices: sign in > Answer papers online > Get packs from my cloud
+- Parent PIN: same as the Print tab, set on EVERY device before the child uses it
+- Packs and online answers are stored in the private bucket `p5-papers`, folder `<user id>/online`
+- "Back up everything" includes finished paper totals, NOT the packs or the individual online answers: keep the 3 pack files
+- "Remove all PDFs" does not remove packs
+- Undo: upload the previous `index.html` again (GitHub > file > History)
+- Not tested: real Supabase upload and download, real iPhone or iPad
