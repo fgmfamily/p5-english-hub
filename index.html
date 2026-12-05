@@ -109,7 +109,7 @@ html body #bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px
 html body #bar button{background:#eef1ff;color:#3a4fe0;border-radius:99px;padding:8px 16px}html body #fr{top:52px;height:calc(100% - 52px)}
 html body .chip{border-radius:99px}
 html body .msg{border-radius:14px}
-html body .tabs button{font-size:12px}@media(max-width:480px){html body .tabs button{word-spacing:100px;line-height:1.5;padding:7px 1px}}html body .ppr .pt>div{flex:1;min-width:0}html body .ppr .pt a.btn{width:auto;flex:0 0 auto;margin:0;padding:11px 22px;text-decoration:none}html body .ppr .pf .btn{width:auto;flex:1;min-width:110px;margin:0;padding:10px}.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pchips button{border:1px solid #c7d2fe;background:#fff;color:#3730a3;border-radius:999px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pchips button.on{background:#4f46e5;color:#fff}.ppr .pt{display:flex;justify-content:space-between;align-items:center;gap:10px}.ppr .pt b{overflow-wrap:anywhere}.ppr .ps{margin:8px 0}.ppr .pf{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ppr .pf input{width:82px;margin:0;padding:9px;font-size:16px}.ppr .lk{border:0;background:none;color:#b91c1c;text-decoration:underline;cursor:pointer} html body .btn.alt{background:#eaeffd;color:#2a3a7a;box-shadow:none}html body .btn.warn{background:#dc3545}
+html body .tabs button{font-size:12px}@media(max-width:480px){html body .tabs button{word-spacing:100px;line-height:1.5;padding:7px 1px}}html body .ppr .pt>div{flex:1;min-width:0}html body .ppr .pt a.btn{width:auto;flex:0 0 auto;margin:0;padding:11px 22px;text-decoration:none}html body .ppr .pf .btn{width:auto;flex:1;min-width:110px;margin:0;padding:10px}.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pchips button{border:1px solid #c7d2fe;background:#fff;color:#3730a3;border-radius:999px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pchips button.on{background:#4f46e5;color:#fff}.ppr .pt{display:flex;justify-content:space-between;align-items:center;gap:10px}.ppr .pt b{overflow-wrap:anywhere}.ppr .ps{margin:8px 0}.ppr .pf{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ppr .pf input{width:82px;margin:0;padding:9px;font-size:16px}.ppr .lk{border:0;background:none;color:#b91c1c;text-decoration:underline;cursor:pointer} #bar .wbl{margin-left:auto;font-size:13px;font-weight:700;text-decoration:none;color:#3a4fe0;background:#eef1ff;border-radius:99px;padding:8px 12px;white-space:nowrap}@media(max-width:480px){.wbtx{display:none}}.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(22,32,70,.07);border-radius:14px;padding:12px 14px;margin:7px 0;box-shadow:0 1px 2px rgba(22,32,70,.05)}.prow b{overflow-wrap:anywhere}.prow small{display:block}.pdfbox{width:100%;height:70vh;border:1px solid #d9e1f2;border-radius:10px;margin-top:8px}button.lk{border:0;background:none;color:#b91c1c;text-decoration:underline;cursor:pointer}html body .btn.alt{background:#eaeffd;color:#2a3a7a;box-shadow:none}html body .btn.warn{background:#dc3545}
 html body .sec{color:#162038}
 @media print{.tabs,.btn,.link,#bar{display:none!important}body{background:#fff}}
 #bar{position:fixed;top:0;left:0;right:0;height:48px;background:#fff;border-bottom:1px solid #d4ddf0;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
@@ -363,7 +363,7 @@ function importAll(inp){
    const mm=getMeta();let full=false;keys.forEach(k=>{if(lsSet(k,p.data[k]))mm.apps[k]=Object.assign({},mm.apps[k],{sig:null,force:true});else full=true});setMeta(mm);
    if(np&&!lsSet(PPR_REC,JSON.stringify(Object.assign(pprRec(),pp))))full=true;
    if(full)alert('The browser storage is full. Some apps could not be restored.');
-   alert('Restored '+keys.length+' app(s).'+(skipped.length?' Skipped (damaged): '+skipped.map(nm).join(', ')+'.':''));render();syncNow(false)
+   alert('Restored '+keys.length+' app(s).'+(skipped.length?' Skipped (damaged): '+skipped.map(nm).join(', ')+'.':''));render();syncNow(false);pprSync()
   }catch(e){alert('That file is not a valid backup from this P5 hub. Nothing was changed.')}
   inp.value=''};
  r.readAsText(f)}
@@ -397,12 +397,12 @@ let offlineOnly=false;
 function offlineMode(){offlineOnly=true;booted=true;render()}
 /* if a different account signs in on a device that holds someone else's progress, set that progress aside */
 function checkAccount(){const m=getMeta();
- if(m.uid&&m.uid!==sess.uid){APPS.forEach(a=>{const r=lsGet(a.key);if(r!==null){stash(a.key,r);lsDel(a.key)}});
+ if(m.uid&&m.uid!==sess.uid){const pr=lsGet(PPR_REC);if(pr!==null){stash(PPR_REC,pr);lsDel(PPR_REC)}lsDel(PPR_LIST);lsDel(PPR_WIPE);APPS.forEach(a=>{const r=lsGet(a.key);if(r!==null){stash(a.key,r);lsDel(a.key)}});
   setMeta({uid:sess.uid,apps:{}});notes.push('A different account signed in on this device. The old progress here was set aside (not deleted).')}
  else if(!m.uid){m.uid=sess.uid;setMeta(m)}}
 async function startSession(){
  $('#app').innerHTML='<div class="card"><h2>Loading your progress…</h2><ul><li>Please wait a moment</li></ul></div>';
- await syncNow(true);booted=true;route()}
+ await syncNow(true);booted=true;route();pprSync()}
 function signOut(){if(!confirm('Sign out on this device? Progress already saved in the cloud stays safe.'))return;clearSess();offlineOnly=false;booted=false;st={state:'idle',last:null,err:''};render()}
 
 /* ====================== DASHBOARD ====================== */
@@ -447,7 +447,7 @@ function overView(sums){
  let o='<div class="card hero"><div class="strip"><span>🔥 <b>'+hubStreak(sums)+'</b> day streak</span><span>'+(doneToday?'<b class="ok">✔ Done today</b>':'<b class="wait">Not done today</b>')+'</span></div>'+
   '<a class="btn go" href="#/app/'+N.a.id+'">▶ Start: '+esc(N.a.name)+'</a><p class="why">'+esc(N.why)+'</p>'+
   (R.length?'<ul class="tips">'+R.map(r=>'<li><a href="#/app/'+r.id+'">'+r.i+' '+esc(r.t)+'</a></li>').join('')+'</ul>':'')+'</div>';
- o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div><a class="btn alt" style="text-align:center;text-decoration:none;margin-top:12px" href="#/print">🖨 Print worksheets for paper practice</a>';
+ o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div><a class="btn alt" style="text-align:center;text-decoration:none;margin-top:12px" href="#/print">🖨 Print worksheets for paper practice</a>'+wbHomeCard();
  const A=last14(sums),mx=Math.max(1,...A.map(x=>x.c)),wk=A.slice(7).reduce((a,x)=>a+x.c,0),dd=A.slice(7).filter(x=>x.c>0).length;
  o+='<div class="card"><h2>Your progress</h2><div class="row"><div class="stat"><b>'+tried+'<small>/'+(MAXEX*APPS.length)+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>to revise</span></div></div>'+bar(tried/(MAXEX*APPS.length)*100)+
   '<div class="chart">'+A.map(x=>'<div class="col" title="'+x.d+': '+x.c+'"><div class="cb" style="height:'+Math.round(x.c/mx*100)+'%;background:'+(x.d===t?'#2f6fed':'#7fa6f5')+'"></div><small>'+['S','M','T','W','T','F','S'][x.w]+'</small></div>').join('')+'</div><small>Last 14 days · this week: '+wk+' exercises on '+dd+' of 7 days</small></div>';
@@ -505,7 +505,7 @@ async function manualSync(){await syncNow(true);render()}
 
 function appView(a){
  document.body.classList.add('inapp');
- $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>';themeFrame(a)}
+ $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b><a class="wbl" href="#/wb/'+a.id+'">📘<span class="wbtx"> Workbook</span></a>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>';themeFrame(a)}
 
 function themeFrame(a){const fr=$('#fr');if(!fr)return;let n=0;
  const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head)return false;
@@ -520,7 +520,10 @@ function route(){
  if(!booted){startSession();return}
  if(a){view='app';openId=a.id;appView(a);return}
  if(rm&&APPS.find(x=>x.id===rm[1])){const w=view;view='report';repId=rm[1];openId=null;reportView(repId);window.scrollTo(0,0);if(w==='app')syncNow(true);return}
-  if(location.hash==='#/papers'){view='papers';openId=null;pprMsg='';tab='papers';papersView();window.scrollTo(0,0);return}
+  if(location.hash==='#/papers'){view='papers';openId=null;pprMsg='';tab='papers';papersView();pprSync();window.scrollTo(0,0);return}
+ const wm=location.hash.match(/^#\/wb\/(\w+)$/),pv=location.hash.match(/^#\/paper\/(\w+)\/([^/]+)$/);
+ if(wm){const w=view;view='wb';openId=null;repId=wm[1];wbView(repId);window.scrollTo(0,0);if(w==='app')syncNow(true);pprSync();return}
+ if(pv){view='paper';openId=null;paperView(pv[1],decodeURIComponent(pv[2]));return}
  if(pm){view='print';openId=null;printMenu();window.scrollTo(0,0);return}
  if(pd&&APPS.find(x=>x.id===pd[1])){view='printdoc';openId=null;printDoc(pd[1],+pd[2],+pd[3],pd[4]);return}
  const was=view;view='home';openId=null;
@@ -531,56 +534,149 @@ function render(){
  if(view==='report'){reportView(repId);return}
  if(view==='print'){printMenu();return}
  if(view==='papers'){papersView();return}
+ if(view==='wb'){wbView(repId);return}
+ if(view==='paper')return;
  if(view==='printdoc')return;
  view='home';homeView()}
 
-/* ====================== MY PAPERS (PDF files added from this device; never uploaded) ====================== */
+/* ====================== MY PAPERS + WORKBOOK (the parent's own PDF files; private cloud copy so they are added only once) ====================== */
 const PPR_REC='p5_hub_papers_rec_v1',PPR_DB='p5_hub_papers';
 const PPR_W=('CG G GV VW CG G GVW CG VW CG GP V W CG GV CGW CG GV VW CG GV GVW CG GVW CG G KVW CG V V V VW CG G GV V VW CG GV VW CGV G CGV CG CGV CGW CGV G CGV CG GVK CGV').split(' ');
 const PPR_CAT={C:'Comprehension',G:'Grammar',V:'Vocabulary',W:'Writing',P:'Punctuation',K:'General knowledge'};
 const PPR_TABS=[['all','All'],['G','Grammar'],['V','Vocabulary'],['C','Comprehension'],['W','Writing'],['O','Other'],['E','Exams']];
-let pprCat='all',pprUrls=[],pprMsg='';
+let pprCat='all',pprMsg='',pprUrl=null,pprBusy=null,pprAgain=false,pprCloud='';
+const PPR_LIST='p5_hub_papers_list_v1',PPR_WIPE='p5_hub_papers_wiped_v1',PPR_BK='p5-papers';
+const PPR_SEC={vocabmcq:'V',vocabcloze:'V',grammcq:'G',gramcloze:'G',editing:'',compcloze:'C',compoe:'C',synth:'',visual:''};
 function pprInfo(name){let m;
  if(m=name.match(/Mid[_ -]?Year[_ -]?Set[_ -]?(\d+)/i))return{id:'m'+m[1],title:'Mid-Year Set '+m[1],tags:'E',ord:1000+ +m[1]};
  if(m=name.match(/End[_ -]?of[_ -]?Year[_ -]?Set[_ -]?(\d+)/i))return{id:'e'+m[1],title:'End-of-Year Set '+m[1],tags:'E',ord:2000+ +m[1]};
  if(m=name.match(/Week[_ -]?(\d+)/i)){const n=+m[1];if(PPR_W[n-1])return{id:'w'+n,title:'Week '+n,tags:PPR_W[n-1],ord:n}}
  return{id:'x:'+name,title:name,tags:'',ord:3000}}
 const pprHas=(i,c)=>c==='all'||(c==='O'?(!i.tags||/[PK]/.test(i.tags)):i.tags.includes(c));
-function pprRec(){try{const r=JSON.parse(lsGet(PPR_REC)||'{}');return r&&typeof r==='object'&&!Array.isArray(r)?r:{}}catch(e){return{}}}
-function pprClean(r){const o={};if(r&&typeof r==='object'&&!Array.isArray(r))Object.keys(r).forEach(k=>{const x=r[k];if(x&&Number.isFinite(x.s)&&Number.isFinite(x.o)&&x.o>0&&x.s>=0&&x.s<=x.o&&/^\d{4}-\d\d-\d\d$/.test(x.d))o[k]={s:x.s,o:x.o,d:x.d}});return o}
 function pprDb(mode,fn){return new Promise((ok,bad)=>{const q=indexedDB.open(PPR_DB,1);
  q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'});q.onerror=()=>bad(q.error);
  q.onsuccess=()=>{const db=q.result,t=db.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{db.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{db.close();bad(t.error)}}})}
+function pprRec(){try{const r=JSON.parse(lsGet(PPR_REC)||'{}');return r&&typeof r==='object'&&!Array.isArray(r)?r:{}}catch(e){return{}}}
+const pprGood=x=>!!x&&Number.isFinite(x.s)&&Number.isFinite(x.o)&&x.o>0&&x.s>=0&&x.s<=x.o&&/^\d{4}-\d\d-\d\d$/.test(x.d);
+function pprClean(r){const o={};if(r&&typeof r==='object'&&!Array.isArray(r))Object.keys(r).forEach(k=>{const x=r[k];if(pprGood(x))o[k]={s:x.s,o:x.o,d:x.d,t:Date.now()}});return o}
+const pprOn=()=>!!(CLOUD&&sess&&!offlineOnly);
+const pprMine=f=>!f.own||!sess||f.own===sess.uid;
+const pprSafe=n=>n.replace(/[^A-Za-z0-9_.() -]/g,'_');
+const pprPath=p=>p.split('/').map(encodeURIComponent).join('/');
+function pprList(){const l=jget(PPR_LIST,{});return sess&&l.uid===sess.uid&&Array.isArray(l.names)?l.names:[]}
+async function pprFail(r,what){let t='';try{t=JSON.stringify(await r.json())}catch(e){}
+ if(/bucket not found/i.test(t))return new Error('Cloud storage is not set up yet. Run supabase_papers.sql in Supabase.');
+ if(r.status===413||/exceeded the maximum/i.test(t))return new Error('A file is too big for the cloud (over 10 MB).');
+ return new Error(what+' failed ('+r.status+'). Check that supabase_papers.sql was run.')}
+async function pprLs(prefix){const r=await sb('/storage/v1/object/list/'+PPR_BK,{method:'POST',body:JSON.stringify({prefix,limit:1000,offset:0})});if(!r.ok)throw await pprFail(r,'Reading the cloud list');return (await r.json()).map(x=>x.name)}
+async function pprGet(path){const r=await sb('/storage/v1/object/authenticated/'+PPR_BK+'/'+pprPath(path));if(!r.ok)throw await pprFail(r,'Download');return r}
+async function pprPut(path,body,type){const r=await sb('/storage/v1/object/'+PPR_BK+'/'+pprPath(path),{method:'POST',headers:{'Content-Type':type,'x-upsert':'true'},body});if(!r.ok)throw await pprFail(r,'Upload')}
+async function pprRm(paths){if(!paths.length)return;const r=await sb('/storage/v1/object/'+PPR_BK,{method:'DELETE',body:JSON.stringify({prefixes:paths})});if(!r.ok)throw await pprFail(r,'Removing from the cloud')}
+const pprFiles=async()=>await pprDb('readonly',s=>s.getAll())||[];
+/* two-way: scores merge by newest change; PDFs missing from the cloud are uploaded; a "remove all" on one device reaches the others */
+function pprSync(){if(!pprOn())return Promise.resolve();if(pprBusy){pprAgain=true;return pprBusy}
+ pprBusy=(async()=>{do{pprAgain=false;await pprPass()}while(pprAgain)})().catch(e=>{pprCloud=e.message==='offline'?'Offline: will try again later':(e.message==='signed-out'?'Sign in again':e.message)}).then(()=>{pprBusy=null;pprRefresh()});
+ pprRefresh();return pprBusy}
+async function pprPass(){const uid=sess.uid,root=uid+'/f';pprCloud='';
+ const top=await pprLs(uid);let remote={wiped:0,rec:{}};
+ if(top.includes('rec.json')){const j=await (await pprGet(uid+'/rec.json')).json();if(j&&typeof j==='object')remote={wiped:+j.wiped||0,rec:j.rec&&typeof j.rec==='object'?j.rec:{}}}
+ const wiped=Math.max(remote.wiped,+lsGet(PPR_WIPE)||0),rec=pprRec();
+ Object.keys(remote.rec).forEach(k=>{const x=remote.rec[k];if(x&&(pprGood(x)||x.del)&&(!rec[k]||(x.t||0)>(rec[k].t||0)))rec[k]=x});
+ lsSet(PPR_REC,JSON.stringify(rec));if(wiped)lsSet(PPR_WIPE,String(wiped));
+ let names=await pprLs(root);const files=await pprFiles();
+ for(const f of files){if(!pprMine(f))continue;
+  if((f.t||0)<wiped&&wiped){await pprDb('readwrite',s=>s.delete(f.id));continue}
+  const n=pprSafe(f.name);
+  if(!names.includes(n)){await pprPut(root+'/'+n,f.buf,'application/pdf');const old=names.filter(x=>pprInfo(x).id===f.id);await pprRm(old.map(x=>root+'/'+x));names=names.filter(x=>!old.includes(x)).concat(n);lsSet(PPR_LIST,JSON.stringify({uid,names}));pprRefresh()}
+  if(f.own!==uid){f.own=uid;await pprDb('readwrite',s=>s.put(f))}}
+ lsSet(PPR_LIST,JSON.stringify({uid,names}));
+ const out={wiped,rec:pprRec()};
+ if(JSON.stringify(out)!==JSON.stringify({wiped:remote.wiped,rec:remote.rec}))await pprPut(uid+'/rec.json',JSON.stringify(out),'application/json')}
+/* every paper known to this device or to the cloud */
+async function pprAll(){let files=[],err='';try{files=(await pprFiles()).filter(pprMine)}catch(e){err='This browser cannot store files here (private browsing?).'}
+ const m={},cl=pprOn()?pprList():[];
+ cl.forEach(n=>{const i=pprInfo(n);m[i.id]=Object.assign(i,{name:n,cloud:true,here:false})});
+ files.forEach(f=>{const i=pprInfo(f.name);m[i.id]=Object.assign(i,{name:f.name,cloud:cl.includes(pprSafe(f.name)),here:true})});
+ return{err,all:Object.values(m).sort((a,b)=>a.ord-b.ord||a.title.localeCompare(b.title))}}
+function pprStatus(all){if(!pprOn())return '<div class="msg y">Saved on this device only. Sign in so the papers are also saved in the cloud.</div>';
+ const miss=all.filter(i=>!i.cloud).length;
+ if(pprBusy)return '<div class="msg b">☁ Saving to your cloud… '+(all.length-miss)+' of '+all.length+'. Keep this page open.</div>';
+ if(pprCloud)return '<div class="msg r">☁ '+esc(pprCloud)+(miss?' ('+miss+' not in the cloud yet)':'')+' <button class="lk" onclick="pprSync()">Try again</button></div>';
+ if(!all.length)return '';
+ return miss?'<div class="msg y">'+miss+' not in the cloud yet <button class="lk" onclick="pprSync()">Save now</button></div>':'<div class="msg g">☁ All '+all.length+' papers are saved in your cloud. No need to add them again.</div>'}
+async function pprRefresh(){if(view==='papers')return papersView();if(view==='wb')return wbView(repId);if(view==='paper'){const el=$('#pst');if(el){const r=await pprAll();el.innerHTML=pprStatus(r.all)}}}
+function pprPaint(html){const keep={};document.querySelectorAll('#app input[id^=p]').forEach(x=>{if(x.type!=='file')keep[x.id]=[x.value,x===document.activeElement]});
+ $('#app').innerHTML=html;Object.keys(keep).forEach(k=>{const x=document.getElementById(k);if(x&&keep[k][0]!==''){x.value=keep[k][0];if(keep[k][1])x.focus()}})}
 async function pprAdd(inp){const list=[...inp.files];let n=0;const no=[];
  pprMsg='Adding…';papersView();
  for(const f of list){try{const buf=await f.arrayBuffer();if(String.fromCharCode(...new Uint8Array(buf.slice(0,4)))!=='%PDF')throw 0;
-   const i=pprInfo(f.name);await pprDb('readwrite',s=>s.put({id:i.id,name:f.name,buf}));n++}catch(e){no.push(f.name)}}
+   const i=pprInfo(f.name);await pprDb('readwrite',s=>s.put({id:i.id,name:f.name,buf,t:Date.now(),own:sess?sess.uid:''}));n++}catch(e){no.push(f.name)}}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- pprMsg='Added '+n+' file(s).'+(no.length?' Not added (not a PDF, or storage full): '+no.join(', '):'');papersView()}
-async function pprClear(){if(!confirm('Remove all added PDFs from this device?\nYour scores are kept.'))return;await pprDb('readwrite',s=>s.clear());pprMsg='PDFs removed. Scores kept.';papersView()}
+ pprMsg='Added '+n+' file(s).'+(no.length?' Not added (not a PDF, or storage full): '+no.join(', '):'');papersView();pprSync()}
+async function pprClear(){if(!confirm('Remove ALL papers from this device'+(pprOn()?', from the cloud, and from your other devices':'')+'?\nScores are kept.'))return;
+ const w=Date.now();
+ try{if(pprOn()){if(pprBusy)await pprBusy;const root=sess.uid+'/f';
+  await pprPut(sess.uid+'/rec.json',JSON.stringify({wiped:w,rec:pprRec()}),'application/json'); /* tell other devices first */
+  await pprRm((await pprLs(root)).map(n=>root+'/'+n))}}catch(e){alert('Could not remove them from the cloud. Check the internet and try again.');return}
+ lsSet(PPR_WIPE,String(w));lsDel(PPR_LIST);await pprDb('readwrite',s=>s.clear());pprMsg='Papers removed. Scores kept.';papersView();pprSync()}
 function pprSave(id,k){const s=parseFloat($('#ps'+k).value),o=parseFloat($('#po'+k).value);
  if(!(o>0&&s>=0&&s<=o)){alert('Type the score and the total.\nThe score cannot be more than the total.');return}
- const r=pprRec();r[id]={s,o,d:todayStr()};if(!lsSet(PPR_REC,JSON.stringify(r)))alert('The browser storage is full. The score was not saved.');papersView()}
-function pprUndo(id){if(!confirm('Delete this score?'))return;const r=pprRec();delete r[id];lsSet(PPR_REC,JSON.stringify(r));papersView()}
+ const r=pprRec();r[id]={s,o,d:todayStr(),t:Date.now()};if(!lsSet(PPR_REC,JSON.stringify(r)))alert('The browser storage is full. The score was not saved.');
+ $('#ps'+k).value='';pprAfter(id);pprSync()}
+function pprUndo(id){if(!confirm('Delete this score?'))return;const r=pprRec();r[id]={del:1,t:Date.now()};lsSet(PPR_REC,JSON.stringify(r));pprAfter(id);pprSync()}
+function pprAfter(id){if(view==='paper'){const el=$('#pdone');if(el)el.innerHTML=pprDone(id)}else pprRefresh()}
+function pprDone(id){const r=pprRec()[id];return pprGood(r)?'<span class="ok">✔ '+r.s+' / '+r.o+' on '+r.d+'</span> <button class="lk" onclick="pprUndo('+esc(JSON.stringify(id))+')">delete</button>':'<span class="mut">Not done</span>'}
+const pprTags=i=>i.tags==='E'?'Exam paper':[...i.tags].map(c=>PPR_CAT[c]).join(' · ')||'Other';
+const pprHref=(i,back)=>'#/paper/'+back+'/'+encodeURIComponent(i.id);
+function pprRow(i,back){const r=pprRec()[i.id];return '<a class="prow" href="'+pprHref(i,back)+'"><span><b>'+esc(i.title)+'</b><small>'+pprTags(i)+'</small></span><span class="chip '+(pprGood(r)?(r.s/r.o>=.7?'ok':'wait'):'')+'">'+(pprGood(r)?r.s+' / '+r.o:'New')+'</span></a>'}
 function pprTab(c){pprCat=c;pprMsg='';papersView()}
 async function papersView(){
- let files=[],err='';try{files=await pprDb('readonly',s=>s.getAll())||[]}catch(e){err='This browser cannot store files here (private browsing?).'}
- if(view!=='papers')return;
- pprUrls.forEach(u=>URL.revokeObjectURL(u));pprUrls=[];
- const rec=pprRec(),all=files.map(f=>Object.assign({f},pprInfo(f.name))).sort((a,b)=>a.ord-b.ord||a.title.localeCompare(b.title));
- const done=all.filter(i=>rec[i.id]).length,show=all.filter(i=>pprHas(i,pprCat));
- let o='<h1>📄 My Papers</h1>'+tabsHtml()+'<div class="card"><h2>Extra practice papers</h2><ul><li>Your own PDF files</li><li>They stay on this device only</li><li>Add them once on each device</li><li>Some PDFs show answers on the page</li></ul>'+
-  (err?'<div class="msg r">'+err+'</div>':'')+(pprMsg?'<div class="msg">'+esc(pprMsg)+'</div>':'')+
+ document.body.classList.remove('inapp');
+ const {all,err}=await pprAll();if(view!=='papers')return;
+ const rec=pprRec(),done=all.filter(i=>pprGood(rec[i.id])).length,show=all.filter(i=>pprHas(i,pprCat));
+ let o='<h1>📄 My Papers</h1>'+tabsHtml()+'<div class="card"><h2>Extra practice papers</h2><ul><li>Your own PDF files</li><li>Add them <b>once</b></li><li>Signed in: saved in your private cloud</li><li>Some PDFs show answers on the page</li></ul>'+
+  (err?'<div class="msg r">'+err+'</div>':'')+(pprMsg?'<div class="msg">'+esc(pprMsg)+'</div>':'')+pprStatus(all)+
   '<label class="btn">➕ Add PDF files<input type="file" accept="application/pdf,.pdf" multiple hidden onchange="pprAdd(this)"></label>'+
   (all.length?' <button class="btn alt" onclick="pprClear()">Remove all PDFs</button><p><b>'+done+' of '+all.length+'</b> done</p>':'')+'</div>';
  if(all.length){o+='<div class="pchips">'+PPR_TABS.map(t=>'<button class="'+(pprCat===t[0]?'on':'')+'" onclick="pprTab(\''+t[0]+'\')">'+t[1]+' ('+all.filter(i=>pprHas(i,t[0])).length+')</button>').join('')+'</div>';
-  show.forEach((i,k)=>{const r=rec[i.id],u=URL.createObjectURL(new Blob([i.f.buf],{type:'application/pdf'}));pprUrls.push(u);
-   const q=esc(JSON.stringify(i.id)),tg=i.tags==='E'?'Exam paper':[...i.tags].map(c=>PPR_CAT[c]).join(' · ')||'Other';
-   o+='<div class="card ppr"><div class="pt"><div><b>'+esc(i.title)+'</b><div class="mut">'+tg+'</div></div><a class="btn" target="_blank" rel="noopener" href="'+u+'">Open</a></div>'+
-    '<div class="ps">'+(r?'<span class="ok">✔ '+r.s+' / '+r.o+' on '+r.d+'</span> <button class="lk" onclick="pprUndo('+q+')">delete</button>':'<span class="mut">Not done</span>')+'</div>'+
-    '<div class="pf"><input id="ps'+k+'" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Score" aria-label="Score"> / <input id="po'+k+'" type="number" inputmode="decimal" min="1" step="1" placeholder="Total" aria-label="Total" value="'+(r?r.o:'')+'"><button class="btn alt" onclick="pprSave('+q+','+k+')">Save score</button></div></div>'});
+  show.forEach(i=>o+=pprRow(i,'papers'));
   if(!show.length)o+='<div class="card"><p>No papers in this category.</p></div>'}
- $('#app').innerHTML=o}
+ pprPaint(o)}
+/* ---- the Workbook list inside one section ---- */
+async function wbView(secId){const a=APPS.find(x=>x.id===secId);if(!a){goHome();return}
+ document.body.classList.remove('inapp');
+ const {all,err}=await pprAll();if(view!=='wb'||repId!==secId)return;
+ const c=PPR_SEC[secId],wk=c?all.filter(i=>i.tags!=='E'&&i.tags.includes(c)):[],ex=all.filter(i=>i.tags==='E'),L=wk.concat(ex),rec=pprRec(),dn=L.filter(i=>pprGood(rec[i.id])),
+  avg=dn.length?Math.round(dn.reduce((t,i)=>t+100*rec[i.id].s/rec[i.id].o,0)/dn.length):null,nx=L.find(i=>!pprGood(rec[i.id]));
+ let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Home</button><h1>📘 '+esc(a.name)+'</h1></div></div>'+
+  '<div class="card"><div class="row"><div class="stat"><b>'+dn.length+'<small>/'+L.length+'</small></b><span>papers done</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average score</span></div></div>'+
+  (err?'<div class="msg r">'+err+'</div>':'')+pprStatus(all)+(nx?'<a class="btn go" href="'+pprHref(nx,secId)+'">▶ Next: '+esc(nx.title)+'</a>':'')+'<a class="btn alt" style="text-align:center;text-decoration:none" href="#/app/'+a.id+'">Open the '+esc(a.name)+' app</a></div>';
+ if(!all.length)o+='<div class="card"><p>No papers added yet.</p><a class="btn" style="text-align:center;text-decoration:none" href="#/papers">➕ Add papers (parent)</a></div>';
+ if(wk.length)o+='<h2 class="sec">Weekly practice</h2>'+wk.map(i=>pprRow(i,secId)).join('');
+ if(ex.length)o+='<h2 class="sec">Full practice papers</h2>'+ex.map(i=>pprRow(i,secId)).join('');
+ pprPaint(o)}
+/* ---- one paper ---- */
+async function paperView(back,id){
+ document.body.classList.remove('inapp');const href=APPS.some(a=>a.id===back)?'#/wb/'+back:'#/papers';
+ const top='<div class="row" style="align-items:center"><div><a class="link" href="'+href+'">← Back to the list</a>';
+ $('#app').innerHTML=top+'</div></div><div class="card"><p>Opening the paper…</p></div>';
+ const here=()=>view==='paper'&&location.hash.endsWith('/'+encodeURIComponent(id));
+ let f=null,info=null;
+ try{info=(await pprAll()).all.find(i=>i.id===id);if(!info)throw new Error('This paper is not here yet. Open the Papers tab, then try again.');
+  f=await pprDb('readonly',s=>s.get(id));if(f&&!pprMine(f))f=null;
+  if(!f){const buf=await (await pprGet(sess.uid+'/f/'+info.name)).arrayBuffer();f={id,name:info.name,buf,t:Date.now(),own:sess.uid};await pprDb('readwrite',s=>s.put(f)).catch(()=>{})}
+ }catch(e){if(here())$('#app').innerHTML=top+'</div></div><div class="msg r">'+esc(e.message==='offline'?'No internet. This paper has not been opened on this device before.':e.message)+'</div>';return}
+ if(!here())return;
+ if(pprUrl)URL.revokeObjectURL(pprUrl);pprUrl=URL.createObjectURL(new Blob([f.buf],{type:'application/pdf'}));
+ const mob=/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inline=!mob&&navigator.pdfViewerEnabled!==false;
+ const q=esc(JSON.stringify(id)),r=pprRec()[id],st=await pprAll();if(!here())return;
+ $('#app').innerHTML=top+'<h1>'+esc(info.title)+'</h1><div class="mut">'+pprTags(info)+'</div></div></div>'+
+  '<div class="card"><a class="btn go" target="_blank" rel="noopener" href="'+pprUrl+'">📄 Open the paper'+(inline?' in a new tab':'')+'</a>'+(inline?'<iframe class="pdfbox" title="'+esc(info.title)+'" src="'+pprUrl+'"></iframe>':'<ul><li>Open the paper</li><li>Do it on paper</li><li>Come back here</li><li>Save the score</li></ul>')+'</div>'+
+  '<div class="card ppr"><h2>My score</h2><div class="ps" id="pdone">'+pprDone(id)+'</div><div class="pf"><input id="psv" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Score" aria-label="Score"> / <input id="pov" type="number" inputmode="decimal" min="1" step="1" placeholder="Total" aria-label="Total" value="'+(pprGood(r)?r.o:'')+'"><button class="btn alt" onclick="pprSave('+q+',\'v\')">Save score</button></div><div id="pst">'+pprStatus(st.all)+'</div></div>';
+ window.scrollTo(0,0)}
+function wbHomeCard(){let o='<h2 class="sec">📘 Workbook practice</h2><div class="card">';
+ APPS.forEach(a=>o+='<a class="prow" href="#/wb/'+a.id+'"><span><b>'+esc(a.name)+'</b></span><span class="chip">Open</span></a>');
+ return o+'<a class="prow" href="#/papers"><span><b>All papers</b><small>Writing and other papers too</small></span><span class="chip">Open</span></a></div>'}
 
 /* ====================== PRINT WORKSHEETS ====================== */
 /* Exercises come from print_data.js (rebuilt whenever an app file is replaced). Opens only when a parent/child asks to print. */
@@ -766,7 +862,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&view==='home')render()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){syncNow(false);return}
  if(view==='home'||view==='report'){render();syncNow(Date.now()-lastPull>15000)}else syncNow(false)});
-window.addEventListener('online',()=>syncNow(view!=='app'));
+window.addEventListener('online',()=>{syncNow(view!=='app');pprSync()});
 window.addEventListener('pagehide',()=>{syncNow(false)});
 setInterval(()=>{if(!CLOUD||!sess||!booted||document.hidden)return;
  if(pending().length)syncNow(false);
