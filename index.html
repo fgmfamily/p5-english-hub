@@ -109,7 +109,7 @@ html body #bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px
 html body #bar button{background:#eef1ff;color:#3a4fe0;border-radius:99px;padding:8px 16px}html body #fr{top:52px;height:calc(100% - 52px)}
 html body .chip{border-radius:99px}
 html body .msg{border-radius:14px}
-html body .btn.alt{background:#eaeffd;color:#2a3a7a;box-shadow:none}html body .btn.warn{background:#dc3545}
+html body .tabs button{font-size:12px}@media(max-width:480px){html body .tabs button{word-spacing:100px;line-height:1.5;padding:7px 1px}}html body .ppr .pt>div{flex:1;min-width:0}html body .ppr .pt a.btn{width:auto;flex:0 0 auto;margin:0;padding:11px 22px;text-decoration:none}html body .ppr .pf .btn{width:auto;flex:1;min-width:110px;margin:0;padding:10px}.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pchips button{border:1px solid #c7d2fe;background:#fff;color:#3730a3;border-radius:999px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pchips button.on{background:#4f46e5;color:#fff}.ppr .pt{display:flex;justify-content:space-between;align-items:center;gap:10px}.ppr .pt b{overflow-wrap:anywhere}.ppr .ps{margin:8px 0}.ppr .pf{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ppr .pf input{width:82px;margin:0;padding:9px;font-size:16px}.ppr .lk{border:0;background:none;color:#b91c1c;text-decoration:underline;cursor:pointer} html body .btn.alt{background:#eaeffd;color:#2a3a7a;box-shadow:none}html body .btn.warn{background:#dc3545}
 html body .sec{color:#162038}
 @media print{.tabs,.btn,.link,#bar{display:none!important}body{background:#fff}}
 #bar{position:fixed;top:0;left:0;right:0;height:48px;background:#fff;border-bottom:1px solid #d4ddf0;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
@@ -342,8 +342,9 @@ async function syncNow(doPull){
 function exportAll(){
  const data={};let count=0;
  APPS.forEach(a=>{const r=lsGet(a.key);if(r!==null){data[a.key]=r;count++}});
- if(!count){alert('There is no progress to back up yet.');return}
- const pkg={p5HubBackup:1,hubVersion:HUBVER,created:new Date().toISOString(),data};
+ const papers=pprRec(),np=Object.keys(papers).length;
+ if(!count&&!np){alert('There is no progress to back up yet.');return}
+ const pkg={p5HubBackup:1,hubVersion:HUBVER,created:new Date().toISOString(),data,papers};
  const b=new Blob([JSON.stringify(pkg)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download='P5_English_ALL_progress_backup_'+todayStr()+'.json';
  document.body.appendChild(a);a.click();a.remove();
@@ -354,11 +355,13 @@ function importAll(inp){
    const p=JSON.parse(r.result);if(!p||p.p5HubBackup!==1||!p.data||typeof p.data!=='object')throw 0;
    const known=new Set(APPS.map(a=>a.key)),keys=[],skipped=[];
    Object.keys(p.data).filter(k=>known.has(k)).forEach(k=>{let ok=false;try{ok=typeof p.data[k]==='string'&&p.data[k].trim().startsWith('{')&&score(p.data[k],appOf(k).id)>=0}catch(e){}(ok?keys:skipped).push(k)});
-   if(!keys.length)throw 0;
+   const pp=pprClean(p.papers),np=Object.keys(pp).length;
+   if(!keys.length&&!np)throw 0;
    const nm=k=>appOf(k).name;
-   const ans=prompt('This will REPLACE progress on this device'+(CLOUD&&sess?' AND in the cloud':'')+' for:\n'+keys.map(nm).join(', ')+(skipped.length?'\n\nSKIPPED (damaged in the backup): '+skipped.map(nm).join(', '):'')+'\n\nBackup date: '+(p.created||'unknown').slice(0,10)+'\n\nType RESTORE to continue.');
+   const ans=prompt('This will REPLACE progress on this device'+(CLOUD&&sess?' AND in the cloud':'')+' for:\n'+keys.map(nm).concat(np?['Paper scores ('+np+')']:[]).join(', ')+(skipped.length?'\n\nSKIPPED (damaged in the backup): '+skipped.map(nm).join(', '):'')+'\n\nBackup date: '+(p.created||'unknown').slice(0,10)+'\n\nType RESTORE to continue.');
    if(ans!=='RESTORE'){alert('Cancelled. Nothing was changed.');inp.value='';return}
    const mm=getMeta();let full=false;keys.forEach(k=>{if(lsSet(k,p.data[k]))mm.apps[k]=Object.assign({},mm.apps[k],{sig:null,force:true});else full=true});setMeta(mm);
+   if(np&&!lsSet(PPR_REC,JSON.stringify(Object.assign(pprRec(),pp))))full=true;
    if(full)alert('The browser storage is full. Some apps could not be restored.');
    alert('Restored '+keys.length+' app(s).'+(skipped.length?' Skipped (damaged): '+skipped.map(nm).join(', ')+'.':''));render();syncNow(false)
   }catch(e){alert('That file is not a valid backup from this P5 hub. Nothing was changed.')}
@@ -419,10 +422,10 @@ function tips(sums){const t=todayStr(),R=[],L=allSkills(sums).sort((a,b)=>a.pct-
  idle.slice(0,2).forEach(x=>R.push({i:'🆕',t:x.s.state==='new'?APPS[x.i].name+' has not been started yet.':APPS[x.i].name+' was last done '+x.d+' days ago.',id:APPS[x.i].id}));
  return R.slice(0,6)}
 function last14(sums){const out=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const ds=fmt(d);let c=0;sums.forEach(s=>{if(s.perDay[ds])c+=s.perDay[ds];else if(s.dates.has(ds))c+=1});out.push({d:ds,c,w:d.getDay()})}return out}
-function backupDue(){const h=hub(),d=daysSince(h.lastBackup);return APPS.some(a=>lsGet(a.key))&&(d===null||d>=BACKUP_DAYS)}
-function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par','👪 Parent'+(backupDue()?' <i class="dot"></i>':'')],['print','🖨 Print']];
+function backupDue(){const h=hub(),d=daysSince(h.lastBackup);return (APPS.some(a=>lsGet(a.key))||!!lsGet(PPR_REC))&&(d===null||d>=BACKUP_DAYS)}
+function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par','👪 Parent'+(backupDue()?' <i class="dot"></i>':'')],['print','🖨 Print'],['papers','📄 Papers']];
  return '<div class="tabs">'+T.map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
-function setTab(t){if(t==='print'){location.hash='#/print';return}tab=t;render();window.scrollTo(0,0)}
+function setTab(t){if(t==='print'||t==='papers'){location.hash='#/'+t;return}if(view==='papers'){tab=t;location.hash='';return}tab=t;render();window.scrollTo(0,0)}
 function trendHtml(s){return s.trend==='up'?'<span class="ok">▲ improving</span>':(s.trend==='down'?'<span class="bad">▼ dipping</span>':(s.trend==='flat'?'<span class="mut">► steady</span>':''))}
 const APPIC={vocabmcq:'📘',vocabcloze:'📝',grammcq:'✏️',gramcloze:'🧩',editing:'🔍',compcloze:'📖',compoe:'💬',synth:'🔄',visual:'🖼️'};
 function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
@@ -517,6 +520,7 @@ function route(){
  if(!booted){startSession();return}
  if(a){view='app';openId=a.id;appView(a);return}
  if(rm&&APPS.find(x=>x.id===rm[1])){const w=view;view='report';repId=rm[1];openId=null;reportView(repId);window.scrollTo(0,0);if(w==='app')syncNow(true);return}
+  if(location.hash==='#/papers'){view='papers';openId=null;pprMsg='';tab='papers';papersView();window.scrollTo(0,0);return}
  if(pm){view='print';openId=null;printMenu();window.scrollTo(0,0);return}
  if(pd&&APPS.find(x=>x.id===pd[1])){view='printdoc';openId=null;printDoc(pd[1],+pd[2],+pd[3],pd[4]);return}
  const was=view;view='home';openId=null;
@@ -526,8 +530,57 @@ function render(){
  if(view==='app')return;
  if(view==='report'){reportView(repId);return}
  if(view==='print'){printMenu();return}
+ if(view==='papers'){papersView();return}
  if(view==='printdoc')return;
  view='home';homeView()}
+
+/* ====================== MY PAPERS (PDF files added from this device; never uploaded) ====================== */
+const PPR_REC='p5_hub_papers_rec_v1',PPR_DB='p5_hub_papers';
+const PPR_W=('CG G GV VW CG G GVW CG VW CG GP V W CG GV CGW CG GV VW CG GV GVW CG GVW CG G KVW CG V V V VW CG G GV V VW CG GV VW CGV G CGV CG CGV CGW CGV G CGV CG GVK CGV').split(' ');
+const PPR_CAT={C:'Comprehension',G:'Grammar',V:'Vocabulary',W:'Writing',P:'Punctuation',K:'General knowledge'};
+const PPR_TABS=[['all','All'],['G','Grammar'],['V','Vocabulary'],['C','Comprehension'],['W','Writing'],['O','Other'],['E','Exams']];
+let pprCat='all',pprUrls=[],pprMsg='';
+function pprInfo(name){let m;
+ if(m=name.match(/Mid[_ -]?Year[_ -]?Set[_ -]?(\d+)/i))return{id:'m'+m[1],title:'Mid-Year Set '+m[1],tags:'E',ord:1000+ +m[1]};
+ if(m=name.match(/End[_ -]?of[_ -]?Year[_ -]?Set[_ -]?(\d+)/i))return{id:'e'+m[1],title:'End-of-Year Set '+m[1],tags:'E',ord:2000+ +m[1]};
+ if(m=name.match(/Week[_ -]?(\d+)/i)){const n=+m[1];if(PPR_W[n-1])return{id:'w'+n,title:'Week '+n,tags:PPR_W[n-1],ord:n}}
+ return{id:'x:'+name,title:name,tags:'',ord:3000}}
+const pprHas=(i,c)=>c==='all'||(c==='O'?(!i.tags||/[PK]/.test(i.tags)):i.tags.includes(c));
+function pprRec(){try{const r=JSON.parse(lsGet(PPR_REC)||'{}');return r&&typeof r==='object'&&!Array.isArray(r)?r:{}}catch(e){return{}}}
+function pprClean(r){const o={};if(r&&typeof r==='object'&&!Array.isArray(r))Object.keys(r).forEach(k=>{const x=r[k];if(x&&Number.isFinite(x.s)&&Number.isFinite(x.o)&&x.o>0&&x.s>=0&&x.s<=x.o&&/^\d{4}-\d\d-\d\d$/.test(x.d))o[k]={s:x.s,o:x.o,d:x.d}});return o}
+function pprDb(mode,fn){return new Promise((ok,bad)=>{const q=indexedDB.open(PPR_DB,1);
+ q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'});q.onerror=()=>bad(q.error);
+ q.onsuccess=()=>{const db=q.result,t=db.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{db.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{db.close();bad(t.error)}}})}
+async function pprAdd(inp){const list=[...inp.files];let n=0;const no=[];
+ pprMsg='Adding…';papersView();
+ for(const f of list){try{const buf=await f.arrayBuffer();if(String.fromCharCode(...new Uint8Array(buf.slice(0,4)))!=='%PDF')throw 0;
+   const i=pprInfo(f.name);await pprDb('readwrite',s=>s.put({id:i.id,name:f.name,buf}));n++}catch(e){no.push(f.name)}}
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ pprMsg='Added '+n+' file(s).'+(no.length?' Not added (not a PDF, or storage full): '+no.join(', '):'');papersView()}
+async function pprClear(){if(!confirm('Remove all added PDFs from this device?\nYour scores are kept.'))return;await pprDb('readwrite',s=>s.clear());pprMsg='PDFs removed. Scores kept.';papersView()}
+function pprSave(id,k){const s=parseFloat($('#ps'+k).value),o=parseFloat($('#po'+k).value);
+ if(!(o>0&&s>=0&&s<=o)){alert('Type the score and the total.\nThe score cannot be more than the total.');return}
+ const r=pprRec();r[id]={s,o,d:todayStr()};if(!lsSet(PPR_REC,JSON.stringify(r)))alert('The browser storage is full. The score was not saved.');papersView()}
+function pprUndo(id){if(!confirm('Delete this score?'))return;const r=pprRec();delete r[id];lsSet(PPR_REC,JSON.stringify(r));papersView()}
+function pprTab(c){pprCat=c;pprMsg='';papersView()}
+async function papersView(){
+ let files=[],err='';try{files=await pprDb('readonly',s=>s.getAll())||[]}catch(e){err='This browser cannot store files here (private browsing?).'}
+ if(view!=='papers')return;
+ pprUrls.forEach(u=>URL.revokeObjectURL(u));pprUrls=[];
+ const rec=pprRec(),all=files.map(f=>Object.assign({f},pprInfo(f.name))).sort((a,b)=>a.ord-b.ord||a.title.localeCompare(b.title));
+ const done=all.filter(i=>rec[i.id]).length,show=all.filter(i=>pprHas(i,pprCat));
+ let o='<h1>📄 My Papers</h1>'+tabsHtml()+'<div class="card"><h2>Extra practice papers</h2><ul><li>Your own PDF files</li><li>They stay on this device only</li><li>Add them once on each device</li><li>Some PDFs show answers on the page</li></ul>'+
+  (err?'<div class="msg r">'+err+'</div>':'')+(pprMsg?'<div class="msg">'+esc(pprMsg)+'</div>':'')+
+  '<label class="btn">➕ Add PDF files<input type="file" accept="application/pdf,.pdf" multiple hidden onchange="pprAdd(this)"></label>'+
+  (all.length?' <button class="btn alt" onclick="pprClear()">Remove all PDFs</button><p><b>'+done+' of '+all.length+'</b> done</p>':'')+'</div>';
+ if(all.length){o+='<div class="pchips">'+PPR_TABS.map(t=>'<button class="'+(pprCat===t[0]?'on':'')+'" onclick="pprTab(\''+t[0]+'\')">'+t[1]+' ('+all.filter(i=>pprHas(i,t[0])).length+')</button>').join('')+'</div>';
+  show.forEach((i,k)=>{const r=rec[i.id],u=URL.createObjectURL(new Blob([i.f.buf],{type:'application/pdf'}));pprUrls.push(u);
+   const q=esc(JSON.stringify(i.id)),tg=i.tags==='E'?'Exam paper':[...i.tags].map(c=>PPR_CAT[c]).join(' · ')||'Other';
+   o+='<div class="card ppr"><div class="pt"><div><b>'+esc(i.title)+'</b><div class="mut">'+tg+'</div></div><a class="btn" target="_blank" rel="noopener" href="'+u+'">Open</a></div>'+
+    '<div class="ps">'+(r?'<span class="ok">✔ '+r.s+' / '+r.o+' on '+r.d+'</span> <button class="lk" onclick="pprUndo('+q+')">delete</button>':'<span class="mut">Not done</span>')+'</div>'+
+    '<div class="pf"><input id="ps'+k+'" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Score" aria-label="Score"> / <input id="po'+k+'" type="number" inputmode="decimal" min="1" step="1" placeholder="Total" aria-label="Total" value="'+(r?r.o:'')+'"><button class="btn alt" onclick="pprSave('+q+','+k+')">Save score</button></div></div>'});
+  if(!show.length)o+='<div class="card"><p>No papers in this category.</p></div>'}
+ $('#app').innerHTML=o}
 
 /* ====================== PRINT WORKSHEETS ====================== */
 /* Exercises come from print_data.js (rebuilt whenever an app file is replaced). Opens only when a parent/child asks to print. */
