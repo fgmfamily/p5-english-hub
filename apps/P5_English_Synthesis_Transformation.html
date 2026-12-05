@@ -150,10 +150,8 @@ function startRun(mode,ex,defs){
 }
 function newQ(){
   var q=R.list[R.pos];
-  Q={q:q,tries:0,sel:null,phase:'read',picked:[],decision:[],marks:0,spotPick:null,paperDone:false,revealed:false,nextAt:0};
+  Q={q:q,tries:0,sel:null,phase:'read',picked:[],decision:[],marks:0,paperDone:false,revealed:false,nextAt:0};
   Q.text='';Q.warned=0;Q.note='';Q.common=false;Q.punct=false;
-  var others=shuffle(BANK.filter(function(b,i){return i!==q.t}).map(function(b){return b.name})).slice(0,3);
-  Q.spots=shuffle([{n:q.skill,ok:true}].concat(others.map(function(n){return {n:n,ok:false}})));
   startRead(false);
 }
 function startRead(again){
@@ -241,12 +239,6 @@ function finishQ(){
   Q.xp=xp;Q.care=care;S.xp+=xp;R.xp+=xp;
   R.results.push({key:q.key,marks:Q.marks,tries:Q.tries,ms:Q.decision[0],first:first,t:q.t});
   save();renderQ();
-}
-function spot(i){
-  if(!Q||Q.phase!=='done'||Q.spotPick!==null)return;
-  Q.spotPick=i;
-  if(Q.spots[i].ok){S.xp+=3;R.xp+=3;Q.xp+=3;resetSkillStat(Q.q.t).spot++;save()}
-  renderQ();
 }
 function paperTick(){
   if(!Q||Q.phase!=='done'||Q.paperDone)return;
@@ -410,9 +402,6 @@ function renderQ(){
     if(Q.marks===0)h+='<p class="mut">You wrote (red = words that are not in the correct sentence):<br>“'+esc(q.lead)+' '+diffHtml(Q.picked[Q.picked.length-1],q.ans)+'”</p>';
     if(Q.punct)h+='<p class="mut">Marks given, but check your commas and punctuation.</p>';
     h+='<div class="rule"><b>Rule: '+esc(q.skill)+'</b><ul class="pts">'+q.rule.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul></div>';
-    h+='<div class="spot"><b>Bonus (+3 XP): Which skill was this?</b><div class="opts">';
-    Q.spots.forEach(function(s,i){var c='opt';if(Q.spotPick!==null){if(s.ok)c+=' good';else if(i===Q.spotPick)c+=' bad'}h+='<button class="'+c+'" data-s="'+i+'"'+(Q.spotPick!==null?' disabled':'')+'><span class="let">'+'ABCD'[i]+'</span><span>'+esc(s.n)+'</span></button>'});
-    h+='</div></div>';
     if(S.paper)h+='<label class="row" style="margin-top:12px;gap:8px"><input type="checkbox" id="paperChk2" '+(Q.paperDone?'checked disabled':'')+'><span>I wrote the full sentence on paper (+5 XP)</span></label>';
     h+='<div class="row" style="margin-top:14px"><button class="btn" id="next" disabled>Read the rule… 3</button></div>';
   }
@@ -428,7 +417,6 @@ function renderQ(){
     ta.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();submit()}};
     ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
   }
-  document.querySelectorAll('.opt[data-s]').forEach(function(b){b.onclick=function(){spot(+b.getAttribute('data-s'))}});
   var el;
   if((el=$('#lock')))el.onclick=submit;
   if((el=$('#retry')))el.onclick=function(){if(Q.phase==='miss1'&&Date.now()>=Q.nextAt){startRead(true);renderQ()}};

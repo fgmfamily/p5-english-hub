@@ -83,7 +83,7 @@ function home(){
  <div class="card"><h2>🛠 Fix-it 10</h2><ul class="mut"><li>10 questions you missed before.</li><li>${nm} missed question${nm==1?"":"s"} stored.</li></ul>${weak?`<div class="mut">Focus topic: <b>${TOP[weak[0]]}</b> (${Math.round(weak[1]*100)}% right)</div>`:""}<button class="sec" id="fix" ${nm<3?"disabled":""}>Start Fix-it 10</button></div>
  <div class="card"><h2>All exercises</h2><div class="grid">`;
  for(let i=0;i<NX;i++){const b=S.best[i],c=b==null?"":b>=10?"g":b>=8?"s":b>=6?"b":"";h+=`<button class="tile ${c} ${i==ne?"t":""}" data-ex="${i}">${i+1}<small>${b==null?"–":b+"/10 "+medal(b)}</small></button>`;}
- h+=`</div></div><div class="card"><h3>How this app keeps practice honest</h3><ul class="mut"><li>Options appear only after a reading pause.</li><li>Option order changes every time. There are no A/B/C/D letters to memorise.</li><li>After a correct answer you must name the grammar rule.</li><li>"I'm guessing" answers do not count and come back later.</li><li>Leave the page and the options shuffle again.</li></ul></div>`;
+ h+=`</div></div><div class="card"><h3>How this app keeps practice honest</h3><ul class="mut"><li>Options appear only after a reading pause.</li><li>Option order changes every time. There are no A/B/C/D letters to memorise.</li><li>"I'm guessing" answers do not count and come back later.</li><li>Leave the page and the options shuffle again.</li></ul></div>`;
  app.innerHTML=h;
  $("snd").onclick=()=>{S.sound=!S.sound;save();home();};$("par").onclick=parent;$("go").onclick=()=>startEx(ne);
  $("fix").onclick=()=>startFix();
@@ -110,15 +110,11 @@ function nextQ(){
 }
 function enterRead(sec){Q.phase="read";Q.lockMs=sec*1000;Q.lockT=Date.now();render();startTimer();}
 function enterChoose(){stopTimer();Q.phase="choose";Q.opts=shuf([{t:Q.q.a,c:1},...Q.q.w.map(t=>({t,c:0}))]);Q.sel=null;render();}
-function enterProof(){
- Q.phase="proof";const c=Q.q.t,bad=CONF[c]||[],pool=Object.keys(TOP).filter(k=>k!=c&&!bad.includes(k));
- Q.popts=shuf([{k:c,c:1},...shuf(pool).slice(0,3).map(k=>({k,c:0}))]);Q.lockMs=2500;Q.lockT=Date.now();render();startTimer();
-}
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function startTimer(){stopTimer();timer=setInterval(()=>{if(!Q)return stopTimer();const left=Q.lockMs-(Date.now()-Q.lockT),b=$("lk"),l=$("lt");
- if(left<=0){stopTimer();if(Q.phase==="read")enterChoose();else if(Q.phase==="proof"||Q.phase==="fb")render();return;}
+ if(left<=0){stopTimer();if(Q.phase==="read")enterChoose();else if(Q.phase==="fb")render();return;}
  if(b)b.style.width=(100*(1-left/Q.lockMs))+"%";if(l)l.textContent=Math.ceil(left/1000);},100);}
-function stemHTML(){const fill=Q.phase==="choose"&&Q.sel!=null?esc(Q.opts[Q.sel].t):(Q.phase==="fb"||Q.phase==="proof")&&Q.filled?esc(Q.filled):"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+function stemHTML(){const fill=Q.phase==="choose"&&Q.sel!=null?esc(Q.opts[Q.sel].t):Q.phase==="fb"&&Q.filled?esc(Q.filled):"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
  const p=Q.q.s.split("____");return esc(p[0])+`<span class="blank">${fill}</span>`+esc(p[1]);}
 function remaining(){const s=new Set(Q.queue.map(x=>x.id));if(Q.cur&&!Q.done[Q.cur.id])s.add(Q.cur.id);return s.size;}
 function render(){
@@ -133,16 +129,11 @@ function render(){
   h+=`<div class="stem">${stemHTML()}</div>`;
   Q.opts.forEach((o,i)=>h+=`<button class="opt ${Q.sel===i?"sel":""}" data-i="${i}"><span class="sh">${SH[i]}</span>${esc(o.t)}</button>`);
   h+=`<div class="row" style="margin-top:12px"><button id="sure" ${Q.sel==null?"disabled":""}>✅ I'm sure</button><button class="sec" id="gs" ${Q.sel==null?"disabled":""}>🎲 I'm guessing</button></div><div class="mut" style="margin-top:6px">Be honest: guesses do not count and come back later.</div>`;
- }else if(Q.phase==="proof"){
-  const left=Q.lockMs-(Date.now()-Q.lockT)>0;
-  h+=`<div class="stem">${stemHTML()}</div><div class="fb ok"><b>✅ Correct answer.</b> Now prove it: which grammar rule did you use?</div>`;
-  Q.popts.forEach((o,i)=>h+=`<button class="opt" data-p="${i}" ${left?"disabled":""}><span class="sh">${SH[i]}</span>${esc(TOP[o.k])}</button>`);
-  if(left)h+=`<div class="bar lock"><i id="lk"></i></div>`;
  }else if(Q.phase==="fb"){
   const f=Q.fbk,left=Q.lockMs-(Date.now()-Q.lockT)>0;
   h+=`<div class="stem">${stemHTML()}</div>`;
   if(f==="good")h+=`<div class="fb ok"><b>🌟 Mastered!</b><ul><li>Topic: ${esc(TOP[Q.q.t])}</li><li>${esc(Q.q.x[0])}</li></ul></div>`;
-  else{const m={wrong:["no","❌ Not quite."],guess:["wa","🎲 You guessed, so this one comes back later."],proof:["wa","🧩 Right answer, but the rule was not right. This one comes back later."]}[f];
+  else{const m={wrong:["no","❌ Not quite."],guess:["wa","🎲 You guessed, so this one comes back later."]}[f];
    h+=`<div class="fb ${m[0]}"><b>${m[1]}</b><div class="mut">Topic: ${esc(TOP[Q.q.t])}</div><ul>${Q.q.x.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="mut">The answer is hidden on purpose. Think it through when it returns.</div></div>`;}
   if(left)h+=`<div class="bar lock"><i id="lk"></i></div>`;
   h+=`<button id="nx" ${left?"disabled":""}>Next ➜</button>`;
@@ -151,26 +142,21 @@ function render(){
  h+=`</div>`;app.innerHTML=h;
  $("quit").onclick=()=>{const r=confirm("Quit this exercise? Progress will be lost.");hid=0;if(r){stopTimer();S.aband++;S.prog=null;save();Q=null;home();}};
  app.querySelectorAll(".opt[data-i]").forEach(b=>b.onclick=()=>{Q.sel=+b.dataset.i;tick();render();});
- app.querySelectorAll(".opt[data-p]").forEach(b=>b.onclick=()=>pickProof(+b.dataset.p));
  if($("sure"))$("sure").onclick=()=>lockIn(true);if($("gs"))$("gs").onclick=()=>lockIn(false);
  if($("nx"))$("nx").onclick=()=>nextQ();
- if(Q.phase==="proof"&&left0())startTimer();
 }
-function left0(){return Q.lockMs-(Date.now()-Q.lockT)>0;}
 function stat(id,first,ok){const o=S.qs[id]=S.qs[id]||{f:0,r:0,m:0};if(first){o.f++;if(ok)o.r++;else o.m++;}else if(ok&&o.m>0)o.m--;}
 function requeue(item){const it={id:item.id,att:item.att+1},pos=Math.min(Q.queue.length,2+rnd(2));Q.queue.splice(pos,0,it);}
 function lockIn(sure){
  const o=Q.opts[Q.sel],first=Q.cur.att===0;Q.filled=o.t;
  if(!o.c){Q.fbk="wrong";if(first){Q.wrong++;stat(Q.cur.id,1,0);}requeue(Q.cur);bad();return toFb(5);}
  if(!sure){Q.fbk="guess";if(first){Q.guess++;stat(Q.cur.id,1,0);}requeue(Q.cur);bad();return toFb(4);}
- tick();Q.filled=o.t;Q.wasFirst=first;enterProof();
+ Q.filled=o.t;master();
 }
-function pickProof(i){
- const ok=Q.popts[i].c,first=Q.cur.att===0;
- if(ok){Q.fbk="good";Q.done[Q.cur.id]=1;if(first){Q.ft[Q.cur.id]=1;stat(Q.cur.id,1,1);}else stat(Q.cur.id,0,1);
-  const t=Q.q.t;if(first){Q.tp[t]=Q.tp[t]||[0,0];Q.tp[t][0]++;Q.tp[t][1]++;}good();toFb(0);}
- else{Q.fbk="proof";if(first){Q.pf++;stat(Q.cur.id,1,0);}requeue(Q.cur);bad();toFb(5);}
- if(!ok&&first){const t=Q.q.t;Q.tp[t]=Q.tp[t]||[0,0];Q.tp[t][1]++;}
+function master(){
+ const first=Q.cur.att===0;Q.fbk="good";Q.done[Q.cur.id]=1;
+ if(first){Q.ft[Q.cur.id]=1;stat(Q.cur.id,1,1);const t=Q.q.t;Q.tp[t]=Q.tp[t]||[0,0];Q.tp[t][0]++;Q.tp[t][1]++;}else stat(Q.cur.id,0,1);
+ good();toFb(0);
 }
 function toFb(sec){
  const first=Q.cur.att===0;if(first&&(Q.fbk==="wrong"||Q.fbk==="guess")){const t=Q.q.t;Q.tp[t]=Q.tp[t]||[0,0];Q.tp[t][1]++;}
@@ -184,7 +170,7 @@ function finish(){
  S.days[today()]=(S.days[today()]||0)+1;S.prog=null;save();good();
  const tp=Q.tp,ex=Q.ex,label=Q.label;Q=null;
  let h=`<div class="card" style="text-align:center"><h2>${esc(label)} complete</h2><div class="big">${sc}/${rec.n}</div><div>${medal(sc)||"Keep going!"} first-try score</div><div class="mut">Time: ${Math.floor(secs/60)}m ${secs%60}s</div></div>
- <div class="card"><h3>What happened</h3><ul><li>Wrong on first try: ${rec.wrong}</li><li>Guessed: ${rec.guess}</li><li>Right answer, wrong rule: ${rec.pf}</li><li>Times you left the page: ${rec.away}</li></ul>
+ <div class="card"><h3>What happened</h3><ul><li>Wrong on first try: ${rec.wrong}</li><li>Guessed: ${rec.guess}</li><li>Times you left the page: ${rec.away}</li></ul>
  <h3>Topics this round</h3>`;
  for(const k in tp){const v=tp[k],p=Math.round(100*v[0]/v[1]);h+=`<div class="tb"><div class="n">${esc(TOP[k])}</div><div class="bar"><i style="width:${p}%;background:${p>=75?"var(--ok)":"var(--bad)"}"></i></div><div class="v">${v[0]}/${v[1]}</div></div>`;}
  h+=`</div><div class="row">${ex!=="R"?`<button id="again">🔁 Try again (options reshuffle)</button>`:""}<button class="sec" id="hm">🏠 Home</button></div>`;

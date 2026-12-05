@@ -285,25 +285,9 @@ function updateSubmit(){
   const tm=document.getElementById('clock');if(tm)tm.textContent=Math.floor(r.secs/60)+':'+String(r.secs%60).padStart(2,'0');
 }
 
-/* ---------- submit: speed check-in, then grade ---------- */
+/* ---------- submit and grade ---------- */
 function trySubmit(){
-  if(!canSubmit())return;
-  const r=cur.run, rush=r.rushed.filter(b=>r.placed[b]&&!r.locked[b]);
-  if(rush.length){
-    const segs=blanksOf(cur.i);
-    modal={type:'checkin',items:rush.map(b=>{
-      const g=segs[b].g; const others=shuffle(Object.keys(TAGS).filter(k=>k!==g)).slice(0,3);
-      return {b,word:r.placed[b],g,opts:shuffle([g].concat(others)),pick:null};})};
-    render(); return;
-  }
-  grade();
-}
-function finishCheckin(){
-  const r=cur.run; let wrong=0;
-  modal.items.forEach(it=>{ const ix=r.rushed.indexOf(it.b); if(ix>=0)r.rushed.splice(ix,1); if(it.pick!==it.g){wrong++;unplace(it.b);} });
-  modal=null; save();
-  if(wrong){cur.msg=`You went too fast on ${wrong} blank${wrong>1?'s':''}, so ${wrong>1?'they were':'it was'} cleared. Read the whole sentence and think about the grammar point before choosing again.`;render();}
-  else grade();
+  if(canSubmit())grade();
 }
 function grade(){
   const r=cur.run,segs=blanksOf(cur.i); let good=0,bad=0;
@@ -387,7 +371,7 @@ function homeV(){
   const nx=nextIdx();
   let h=`<section class="card"><h2>Today&rsquo;s practice</h2><ul class="pts">
    <li>Do <b>one</b> new exercise (10 blanks), then a short <b>mistake redo</b> round.</li>
-   <li>Read every sentence. Quick answers are flagged and you will be asked to explain them.</li>
+   <li>Read every sentence. Quick answers are highlighted in orange.</li>
    <li>Words are shuffled each time you open an exercise or leave and return.</li></ul>
    ${nx>=0?`<button class="btn big" data-a="open" data-i="${nx}">${S.ex[nx]&&S.ex[nx].run?'Continue':'Start'} Exercise ${nx+1}: ${esc(EX[nx].t)}</button>`:'<p><b>All 50 exercises finished!</b> Replay any exercise below.</p>'}
   </section><section class="card"><h2>All exercises</h2><div class="grid">`;
@@ -488,11 +472,6 @@ function parentV(){
 }
 function modalV(){
   if(!modal)return '';
-  if(modal.type==='checkin'){
-    return `<div class="ov"><div class="dlg"><h3>You went quickly</h3><p>Prove you read it. What grammar point does each of these blanks test?</p>
-    ${modal.items.map((it,k)=>`<div class="ci"><b>Blank ${it.b+1}</b> (you chose &ldquo;${esc(it.word)}&rdquo;)<div class="opts">${it.opts.map(o=>`<button class="pick ${it.pick===o?'on':''}" data-a="cipick" data-k="${k}" data-o="${o}">${TAGS[o]}</button>`).join('')}</div></div>`).join('')}
-    <div class="actions"><button class="btn big" data-a="cidone" ${modal.items.every(i=>i.pick)?'':'disabled'}>Continue</button></div></div></div>`;
-  }
   if(modal.type==='pin'){
     const set=modal.mode!=='enter';
     return `<div class="ov"><div class="dlg"><h3>${set?'Set a parent PIN':'Parent PIN'}</h3>
@@ -534,8 +513,6 @@ $app.addEventListener('click',e=>{
        else cur.active=(cur.active===b)?null:b;
        rerenderKeepScroll(); break;}
    case 'submit': trySubmit(); break;
-   case 'cipick': modal.items[+d.k].pick=d.o; rerenderKeepScroll(); break;
-   case 'cidone': finishCheckin(); break;
    case 'rpick': redoPick(d.w); break;
    case 'rnext': redo.k++; buildRedo(); render(); break;
    case 'pin': askPin(); break;
