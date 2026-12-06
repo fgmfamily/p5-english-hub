@@ -50,7 +50,7 @@ const inScope=()=>units().filter(x=>!A.only||x.s.id===A.only);
 function blank(q){const v=A.v[q.id];if(q.k==='order')return !v||!v.some(x=>x);if(q.k==='pick2')return !v||!v.length;if(q.k==='tf')return !v||!v.c;if(q.k==='synth')return !norm(v)||norm(v)===norm(q.start);return !norm(v)}
 /* returns {s,src} or null when the answer needs AI judgement */
 function local(q){const v=A.v[q.id],R=s=>({s,src:'auto'});if(blank(q))return R(0);
- if(q.k==='mc'||q.k==='letter')return R(v===q.a[0]?q.m:0);
+ if(q.k==='mc'||q.k==='letter')return R(q.a.includes(v)?q.m:0);
  if(q.k==='order')return R(q.a.every((x,i)=>v[i]===x)?q.m:0);
  if(q.k==='pick2')return R(v.slice(0,2).filter(x=>q.a.includes(x)).length);
  if(q.k==='edit')return R(word(v)===q.a[0]?q.m:0);
